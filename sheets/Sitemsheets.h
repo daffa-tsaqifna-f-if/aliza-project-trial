@@ -1,6 +1,6 @@
 #ifndef SITEMSHEETS_H
 #define SITEMSHEETS_H
-#include "chara.h"
+#include "../chara.h"
 
 #pragma region special items
 

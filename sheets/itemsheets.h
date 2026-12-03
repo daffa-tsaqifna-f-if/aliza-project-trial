@@ -1,6 +1,6 @@
 #ifndef ITEMSHEETS_H
 #define ITEMSHEETS_H
-#include "chara.h"
+#include "../chara.h"
 
 
 #pragma region items

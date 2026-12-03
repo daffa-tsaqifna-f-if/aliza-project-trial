@@ -49,7 +49,9 @@ const character ALIZA = {
     {
         new ability_node{
             {"Slash", "Basic physical attack", ability_type::damage, 20},
-            nullptr
+        new ability_node{
+            {"drink", "drink a random pots", ability_type::self_heal, 20},
+            nullptr}
         }
     },
     {

@@ -7,7 +7,6 @@
 void newplayer(player &p);
 void newenemy(Enemy &p);
 void printing(player p);
-void combat(player &p);
 
 
 
