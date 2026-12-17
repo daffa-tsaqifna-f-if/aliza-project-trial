@@ -3,6 +3,7 @@
 #include "combat.h"
 using namespace std;
 int main(){
+    system ("cls");
     player p;
     Enemy e;
 

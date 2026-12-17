@@ -49,11 +49,15 @@ const character ALIZA = {
     {
         new ability_node{
             {"Slash", "Basic physical attack", ability_type::damage, 20},
-        new ability_node{
-            {"drink", "drink a random pots", ability_type::self_heal, 20},
-            nullptr}
-        }
-    },
+            new ability_node{
+                {"Heavy Slash", "Basic physical attack", ability_type::damage, 50},
+                new ability_node{
+                    {"drink", "drink a random pots", ability_type::self_heal, 20},
+                        nullptr
+                    }
+                }
+            }
+        },
     {
         new items_node{
             {"Wooden Sword", "A simple sword",

@@ -1,10 +1,11 @@
 
 {
     "code-runner.executorMap": {
-        "cpp": "cd $dir && g++ -std=c++17 \"$fileName\" -o \"$fileNameWithoutExt.exe\" && .\\$fileNameWithoutExt.exe"
+        "cpp": "powershell -NoProfile -ExecutionPolicy Bypass -File \"$workspaceRoot\\.vscode\\run-cpp.ps1\" \"$fullFileName\""
     },
     "code-runner.runInTerminal": true,
     "code-runner.saveAllFilesBeforeRun": true,
     "code-runner.ignoreSelection": true,
-    "code-runner.fileDirectoryAsCwd": true
+    "code-runner.fileDirectoryAsCwd": false,
+    "code-runner.showExecutionMessage": true
 }

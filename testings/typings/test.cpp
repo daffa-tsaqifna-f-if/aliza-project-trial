@@ -61,7 +61,7 @@ void shakyText(string text, int duration = 3000) {
 
 #include <vector>
 
-// 3. Glitch typing
+
 void glitchText(string text) {
 
     vector<string> glitches = {
@@ -71,31 +71,33 @@ void glitchText(string text) {
         "♜ ♞ ♟", "⊗ ⊕ ⊘", "⛧ ⛥ ⛤"
     };
 
+    string displayed = "";
+
     for (char c : text) {
+
+        displayed += c;
 
         if (randomInt(1, 100) <= 20) {
 
-            int index = randomInt(0, glitches.size() - 1);
+            // Clear the current line
+            cout << "\r\033[2K";
 
-            string glitch = glitches[index];
+            // Print the text before the latest character
+            cout << displayed.substr(0, displayed.size() - 1);
 
-            cout << glitch << flush;
-            wait(randomInt(50, 180));
+            // Show corrupted symbols
+            cout << glitches[randomInt(
+                0, static_cast<int>(glitches.size()) - 1
+            )] << flush;
 
-            // Erase the glitch symbols
-            cout << "\r" << string(text.size() + 30, ' ') << "\r";
+            wait(randomInt(80, 200));
 
-            // Reprint the text already typed
-            static string displayed = "";
-            displayed += c;
+            // Restore the complete correct text
+            cout << "\r\033[2K";
             cout << displayed << flush;
 
         } else {
             cout << c << flush;
-
-            // Keep track of displayed characters
-            static string displayed = "";
-            displayed += c;
         }
 
         wait(randomInt(25, 90));

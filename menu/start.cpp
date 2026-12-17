@@ -16,26 +16,28 @@ while (true) {
     cout << "================================\n";
     cout << "\n";
     cout << "        1. Start Game\n";
+    cout << "        2. combat testing\n";
     cout << "        0. Exit\n";
     cout << "\n";
     cout << "================================\n";
-    cout << "Choose: ";
+    cout << "Choose: \n";
     cin >> choice;
 
     switch (choice) {
         case 1:
-            cout << "\nStarting game...\n";
+            cout << "coming soon\n";
+            break;
+        case 2:
+            cout << "Starting game...\n";
             this_thread::sleep_for(chrono::seconds(1));
             system("cls");
             combat(p, e);
             return;
-
         case 0:
-            cout << "\nGoodbye!\n";
+            cout << "Goodbye!\n";
             return;
-
         default:
-            cout << "\nInvalid choice. Try again.\n";
+            cout << "Invalid choice. Try again.\n";
             break;
         }
     }
