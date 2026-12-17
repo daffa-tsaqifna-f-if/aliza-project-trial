@@ -3,6 +3,7 @@
 #include <chrono>
 #include "start.h"
 #include "../combat.h"
+#include "../story-1/story1.h"
 using namespace std;
 
 void welcome(player &p, Enemy &e){
@@ -25,7 +26,7 @@ while (true) {
 
     switch (choice) {
         case 1:
-            cout << "coming soon\n";
+            void story_1();
             break;
         case 2:
             cout << "Starting game...\n";

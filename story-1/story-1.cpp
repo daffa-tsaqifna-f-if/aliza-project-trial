@@ -1,6 +1,11 @@
 #include "story1.h"
 #include "../dialogs/dialogue.h"
 
+namespace {
+    const Speaker BINAR = {"BINAR"};
+    const Speaker ELIZA = {"ELIZA"};
+}
+
 void story_1() {
 
     setScene("CLASSROOM - AFTERNOON");
