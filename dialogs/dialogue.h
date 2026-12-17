@@ -1,6 +1,6 @@
 #ifndef DIALOGUE_H
 #define DIALOGUE_H
-
+#include "text_effects.h"
 #include <iostream>
 #include <string>
 #include <vector>
@@ -14,8 +14,16 @@ struct Speaker {
 void setScene(const string& sceneName);
 void setTextSpeed(int delay);
 
-void say(const Speaker& speaker, const string& text);
-void narrate(const string& text);
+void say(
+    const Speaker& speaker,
+    const string& text,
+    aliza_text::TextEffect effect = aliza_text::TextEffect::Normal
+);
+
+void narrate(
+    const string& text,
+    aliza_text::TextEffect effect = aliza_text::TextEffect::Normal
+);
 
 int choice(const vector<string>& options);
 

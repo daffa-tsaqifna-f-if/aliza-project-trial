@@ -1,5 +1,6 @@
 #include "story1.h"
 #include "../dialogs/dialogue.h"
+#include "../dialogs/text_effects.h"
 
 namespace {
     const Speaker BINAR = {"BINAR"};
@@ -18,9 +19,12 @@ void story_1() {
 
     say(BINAR, "You've been staring at that window.");
 
-    choice({
-        "Sometimes.",
-        "What are you talking about?",
-        "Never mind."
-    });
+    say(ELIZA, "I remember everything.",
+        aliza_text::TextEffect::Glitch);
+
+    say(ELIZA, "PLEASE HELP ME.",
+        aliza_text::TextEffect::Shaky);
+
+    narrate("Something is watching.",
+        aliza_text::TextEffect::Zalgo);
 }

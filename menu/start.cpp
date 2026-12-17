@@ -36,6 +36,7 @@ while (true) {
             combat(p, e);
             return;
         case 0:
+            system("cls");
             cout << "Goodbye!\n";
             return;
         default:

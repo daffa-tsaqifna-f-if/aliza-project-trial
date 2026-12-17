@@ -15,6 +15,7 @@ using namespace std;
 struct LogEntry {
     string speaker;
     string text;
+    aliza_text::TextEffect effect = aliza_text::TextEffect::Normal;
 };
 
 namespace {
@@ -94,11 +95,17 @@ namespace {
         cout << "  ";
 
         if (animate) {
+
+        if (entry.effect == aliza_text::TextEffect::Normal) {
             typeText(entry.text);
-        }
-        else {
-            cout << entry.text << "\n";
-        }
+            }
+            else {
+             aliza_text::dialogue(entry.text, entry.effect);
+                }
+            }
+            else {
+                cout << entry.text << "\n";
+                }
 
         cout << "\n\n";
         cout << "--------------------------------------------------\n";
@@ -195,20 +202,29 @@ void setTextSpeed(int delay) {
     typingDelay = max(0, delay);
 }
 
-void say(const Speaker& speaker, const string& text) {
+void say(
+    const Speaker& speaker,
+    const string& text,
+    aliza_text::TextEffect effect
+) {
     LogEntry entry;
 
     entry.speaker = speaker.name;
     entry.text = text;
+    entry.effect = effect;
 
     displayDialogue(entry);
 }
 
-void narrate(const string& text) {
+void narrate(
+    const string& text,
+    aliza_text::TextEffect effect
+) {
     LogEntry entry;
 
     entry.speaker = "NARRATION";
     entry.text = text;
+    entry.effect = effect;
 
     displayDialogue(entry);
 }
