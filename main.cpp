@@ -1,4 +1,4 @@
-#include <iostream>
+#include "menu/start.h"
 #include "func.h"
 #include "combat.h"
 using namespace std;
@@ -9,10 +9,7 @@ int main(){
     newplayer(p);
     newenemy(e);
 
-    printing(p);
-
-    combat(p, e);
-
+    welcome(p, e);
 
 
 }
