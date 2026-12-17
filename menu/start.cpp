@@ -2,7 +2,7 @@
 #include <thread>
 #include <chrono>
 #include "start.h"
-#include "..\combat.h"
+#include "../combat.h"
 using namespace std;
 
 void welcome(player &p, Enemy &e){
@@ -25,7 +25,7 @@ while (true) {
     switch (choice) {
         case 1:
             cout << "\nStarting game...\n";
-            this_thread::sleep_for(chrono::seconds(2));
+            this_thread::sleep_for(chrono::seconds(1));
             system("cls");
             combat(p, e);
             return;
