@@ -123,16 +123,6 @@ struct special_items{
 #pragma endregion
 
 
-#pragma region loot
-
-struct loots{
-    items_list* items;
-};
-
-#pragma endregion
-
-#pragma region enemy
-
 
 
 

@@ -1,10 +1,9 @@
 #ifndef PLAYER_H
 #define PLAYER_H
 #include "chara.h"
+#include "enemy.h"
 using namespace std;
 
-
-#pragma region player //player stuffs
 
 struct inventory{
     special_items* items;
@@ -16,7 +15,12 @@ struct player{
     inventory* inventory;
 };
 
-#pragma endregion
+struct Enemy{
+    party* enemy;
+    loots* loot;
+};
+
+
 
 
 #endif
