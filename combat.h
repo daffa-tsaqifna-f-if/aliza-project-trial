@@ -1,7 +1,8 @@
 #ifndef COMBAT_H
 #define COMBAT_H
 
-#include "chara.h"
+#include "chara create/player.h"
+#include "chara create/enemy.h"
 
 // Snapshot of combat state
 struct combat_snapshot {

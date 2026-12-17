@@ -1,7 +1,6 @@
 #ifndef PLAYER_H
 #define PLAYER_H
 #include "chara.h"
-#include "enemy.h"
 using namespace std;
 
 
@@ -15,10 +14,6 @@ struct player{
     inventory* inventory;
 };
 
-struct Enemy{
-    party* enemy;
-    loots* loot;
-};
 
 
 
