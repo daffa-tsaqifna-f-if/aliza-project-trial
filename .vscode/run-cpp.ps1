@@ -47,7 +47,7 @@ try {
     }
 
     # Determine whether this is a standalone test
-    $IsTest = $RelativePath -match '(^|[\\/])testings([\\/]|$)'
+    $IsTest = $RelativePath -match '(^|[\\/])\.Atestings([\\/]|$)'
 
     if ($IsTest) {
 
@@ -123,7 +123,7 @@ try {
         $ExcludedFolders = @(
             ".git",
             ".vscode",
-            "testings",
+            ".Atestings",
             ".build",
             "build",
             "dist",

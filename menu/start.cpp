@@ -26,7 +26,8 @@ while (true) {
 
     switch (choice) {
         case 1:
-            void story_1();
+            system("cls");
+            story_1();
             break;
         case 2:
             cout << "Starting game...\n";

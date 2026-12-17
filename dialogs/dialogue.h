@@ -3,6 +3,7 @@
 
 #include <iostream>
 #include <string>
+#include <vector>
 
 using namespace std;
 
@@ -15,5 +16,7 @@ void setTextSpeed(int delay);
 
 void say(const Speaker& speaker, const string& text);
 void narrate(const string& text);
+
+int choice(const vector<string>& options);
 
 #endif

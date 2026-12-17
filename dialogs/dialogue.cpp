@@ -2,7 +2,6 @@
 
 #include <vector>
 #include <conio.h>
-#include <cstdlib>
 #include <thread>
 #include <chrono>
 #include <algorithm>
@@ -212,4 +211,49 @@ void narrate(const string& text) {
     entry.text = text;
 
     displayDialogue(entry);
+}
+
+int choice(const vector<string>& options) {
+    if (options.empty()) {
+        return -1;
+    }
+
+    size_t selected = 0;
+
+    while (true) {
+        clearScreen();
+        drawHeader();
+
+        cout << "--------------------------------------------------\n";
+        cout << "                       CHOICE\n";
+        cout << "--------------------------------------------------\n\n";
+
+        for (size_t i = 0; i < options.size(); i++) {
+            cout << (i == selected ? "  > " : "    ");
+            cout << options[i] << "\n";
+        }
+
+        cout << "\n--------------------------------------------------\n";
+        cout << " [UP/DOWN] Select   [ENTER] Confirm   [TAB] Log\n";
+        cout << " [ESC] Cancel\n";
+
+        int key = readKey();
+
+        if (key == KEY_UP && selected > 0) {
+            selected--;
+        }
+        else if (key == KEY_DOWN && selected + 1 < options.size()) {
+            selected++;
+        }
+        else if (key == 9) {
+            showLog();
+        }
+        else if (key == 13) {
+            conversationLog.push_back({"YOU", options[selected]});
+            return static_cast<int>(selected);
+        }
+        else if (key == 27) {
+            return -1;
+        }
+    }
 }
