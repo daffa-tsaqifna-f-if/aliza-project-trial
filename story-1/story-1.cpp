@@ -1,4 +1,5 @@
 #include "story1.h"
+#include "sfx.h"
 #include "../dialogs/dialogue.h"
 #include "../dialogs/text_effects.h"
 
@@ -11,20 +12,20 @@ void story_1() {
 
     setScene("CLASSROOM - AFTERNOON");
 
+    setTextSpeed(35);
+    setTypingSfx(true);
+
     say(BINAR, "Hey, Eliza. You're spacing out again.");
 
     say(ELIZA, "...Was I?");
 
-    narrate("The sunlight slowly disappears.");
+    // Disable typing sounds for this section
+    setTypingSfx(false);
 
-    say(BINAR, "You've been staring at that window.");
+    narrate("The room becomes completely silent.");
 
-    say(ELIZA, "I remember everything.",
-        aliza_text::TextEffect::Glitch);
+    // Enable them again
+    setTypingSfx(true);
 
-    say(ELIZA, "PLEASE HELP ME.",
-        aliza_text::TextEffect::Shaky);
-
-    narrate("Something is watching.",
-        aliza_text::TextEffect::Zalgo);
+    say(BINAR, "Are you listening?");
 }

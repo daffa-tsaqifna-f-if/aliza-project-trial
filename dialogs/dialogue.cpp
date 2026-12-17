@@ -1,5 +1,5 @@
 #include "dialogue.h"
-
+#include "sfx.h"
 #include <vector>
 #include <conio.h>
 #include <thread>
