@@ -197,7 +197,7 @@ try {
         }
     )
 
-    $CompilerArgs += @("-lwinmm")
+    $CompilerArgs += @("-o", $OutputPath, "-lwinmm")
 
     # Compile
     Write-Host "`nCompiling..."

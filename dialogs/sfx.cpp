@@ -5,8 +5,7 @@
 
 namespace {
     bool typingSfxEnabled = true;
-
-    const char* typingSound = "assets/audio/type.wav";
+    const char* typingSound = "assets/audio/blip_1_root.wav";
 }
 
 void setTypingSfx(bool enabled) {
@@ -21,6 +20,6 @@ void playTypingSfx() {
     PlaySoundA(
         typingSound,
         NULL,
-        SND_FILENAME | SND_ASYNC | SND_NOSTOP | SND_NODEFAULT
+        SND_FILENAME | SND_ASYNC | SND_NODEFAULT
     );
 }

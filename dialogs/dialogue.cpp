@@ -22,7 +22,7 @@ namespace {
     vector<LogEntry> conversationLog;
 
     string currentScene = "";
-    int typingDelay = 35;
+    int typingDelay = 45;
 
     const int PAGE_SIZE = 8;
 
@@ -51,9 +51,17 @@ namespace {
     // TYPEWRITER
     // ========================================
 
-    void typeText(const string& text) {
-        for (char c : text) {
-            cout << c << flush;
+   void typeText(const string& text) {
+    for (char c : text) {
+
+        // Play a blip for every non-space character.
+            if (c != ' ' && c != '\t') {
+                playTypingSfx();
+            }
+
+        cout << c << flush;
+
+            
 
             if (typingDelay > 0) {
                 this_thread::sleep_for(
