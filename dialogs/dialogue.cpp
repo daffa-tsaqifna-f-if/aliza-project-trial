@@ -5,6 +5,7 @@
 #include <thread>
 #include <chrono>
 #include <algorithm>
+#include <atomic>
 
 using namespace std;
 
@@ -131,14 +132,14 @@ namespace {
     string displayedText = entry.text.substr(0, visibleCharacters);
 
     // Vary the corruption intensity slightly.
-    int textChance = 20 + (frame % 3) * 5;
+    int textChance = 8 + (frame % 3) * 3;
 
     // Glitch the box.
-    border = aliza_text::corruptText(border, 30);
+    border = aliza_text::corruptText(border, 5);
 
     // Glitch the speaker name.
     if (!speaker.empty()) {
-        speaker = aliza_text::corruptText(speaker, 35);
+        speaker = aliza_text::corruptText(speaker, 15);
     }
 
     // Glitch the text currently being typed.
@@ -219,64 +220,49 @@ namespace {
     // MAIN DIALOGUE FUNCTION
     // ========================================
 
-       void displayDialogue(const LogEntry& entry) {
+    void displayDialogue(const LogEntry& entry) {
         conversationLog.push_back(entry);
-
-        // ========================================
-        // CONTINUOUS GLITCH MODE
-        // ========================================
 
         if (entry.effect == aliza_text::TextEffect::ContinuousGlitch) {
 
-            size_t visibleCharacters = 0;
+            atomic<size_t> visibleCharacters(0);
+
             int frame = 0;
 
-            auto nextCharacterTime = chrono::steady_clock::now();
+            // Typing runs independently from the glitch animation.
+            thread typingThread([&]() {
 
+                for (size_t i = 0; i < entry.text.size(); i++) {
+
+                    char c = entry.text[i];
+
+                    if (c != ' ' && c != '\t') {
+                        playTypingSfx();
+                    }
+
+                    visibleCharacters.store(i + 1);
+
+                    if (typingDelay > 0) {
+                        this_thread::sleep_for(
+                            chrono::milliseconds(typingDelay)
+                        );
+                    }
+                }
+            });
+
+            // Glitch animation runs at its own interval.
             while (true) {
 
-                auto now = chrono::steady_clock::now();
+                size_t currentCharacters = visibleCharacters.load();
 
-                // Reveal characters according to typing speed.
-                if (typingDelay <= 0) {
-                    while (visibleCharacters < entry.text.size()) {
-
-                        char c = entry.text[visibleCharacters];
-
-                        if (c != ' ' && c != '\t') {
-                            playTypingSfx();
-                        }
-
-                        visibleCharacters++;
-                    }
-                }
-                else {
-                    while (
-                        visibleCharacters < entry.text.size() &&
-                        now >= nextCharacterTime
-                    ) {
-                        char c = entry.text[visibleCharacters];
-
-                        if (c != ' ' && c != '\t') {
-                            playTypingSfx();
-                        }
-
-                        visibleCharacters++;
-
-                        nextCharacterTime +=
-                            chrono::milliseconds(typingDelay);
-                    }
-                }
-
-                // Render the current typewriter + glitch frame.
                 drawGlitchDialogue(
                     entry,
-                    visibleCharacters,
+                    currentCharacters,
                     frame++
                 );
 
-                // Accept input only after typing is complete.
-                if (visibleCharacters >= entry.text.size() && _kbhit()) {
+                // Only allow continuing after typing finishes.
+                if (currentCharacters >= entry.text.size() && _kbhit()) {
 
                     int key = readKey();
 
@@ -286,6 +272,7 @@ namespace {
 
                     if (key == 9) {
                         showLog();
+                        clearScreen();
                     }
                 }
 
@@ -294,13 +281,12 @@ namespace {
                 );
             }
 
+            typingThread.join();
+
             return;
         }
 
-        // ========================================
-        // NORMAL DIALOGUE MODE
-        // ========================================
-
+        // Normal dialogue mode remains unchanged.
         drawDialogue(entry, true);
 
         while (true) {
