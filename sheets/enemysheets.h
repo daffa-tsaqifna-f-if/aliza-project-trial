@@ -1,6 +1,6 @@
 #ifndef ENEMYSHEETS_H
 #define ENEMYSHEETS_H
-#include "../chara.h"
+#include "../chara create/chara.h"
 
 // const character chara = {
 //     "",             // name

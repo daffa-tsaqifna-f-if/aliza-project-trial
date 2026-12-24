@@ -230,7 +230,7 @@ void narrate(
 ) {
     LogEntry entry;
 
-    entry.speaker = "NARRATION";
+    entry.speaker = "";
     entry.text = text;
     entry.effect = effect;
 

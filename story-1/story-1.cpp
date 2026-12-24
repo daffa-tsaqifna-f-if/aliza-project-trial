@@ -11,21 +11,10 @@ void story_1() {
 
     setScene("CLASSROOM - AFTERNOON");
 
-    setTextSpeed(100);
+    setTextSpeed(85);
     setTypingSfx(true);
 
-    say(BINAR, "Hey, Eliza. You're spacing out again.");
-
-    say(ELIZA, "...Was I?");
-
-
-
     narrate("The room becomes completely silent.");
-
-
-    say(BINAR, "Are you listening?");
-
-    say(ELIZA, "WHAT THE FUCK IS HAPPENING",aliza_text::TextEffect::Glitch);
 
     // Disable typing sounds for this section
     setTypingSfx(false);

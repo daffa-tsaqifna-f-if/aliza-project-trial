@@ -1,6 +1,6 @@
 #ifndef ABILITYSHEETS_H
 #define ABILITYSHEETS_H
-#include "chara.h"
+#include "../chara create/chara.h"
 
 
 #pragma region ability
