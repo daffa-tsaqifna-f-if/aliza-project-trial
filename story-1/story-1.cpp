@@ -14,8 +14,8 @@ void story_1() {
     setTextSpeed(85);
     setTypingSfx(true);
 
-    narrate("The room becomes completely silent.");
-
+    narrate("The room becomes completely silent.",aliza_text::TextEffect::ContinuousGlitch);
+    narrate("IT SCREAM FOR BLOOD",aliza_text::TextEffect::ContinuousGlitch);
     // Disable typing sounds for this section
     setTypingSfx(false);
     system("cls");

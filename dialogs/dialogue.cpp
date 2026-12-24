@@ -42,9 +42,10 @@ namespace {
         cout << "                      ALIZA\n";
         cout << "==================================================\n\n";
 
-        if (!currentScene.empty()) {
-            cout << "                 [ " << currentScene << " ]\n\n";
-        }
+        string sceneText = "[ " + currentScene + " ]";
+        int padding = max(0, (50 - static_cast<int>(sceneText.length())) / 2);
+
+        cout << string(padding, ' ') << sceneText << "\n\n";
     }
 
     // ========================================
@@ -93,7 +94,7 @@ namespace {
     // ========================================
 
     void drawDialogue(const LogEntry& entry, bool animate) {
-        clearScreen();
+        cout << "\033[H";
         drawHeader();
 
         cout << "--------------------------------------------------\n";
@@ -120,6 +121,51 @@ namespace {
         cout << " [ENTER] Continue                 [TAB] View Log\n";
         cout << "==================================================\n";
     }
+
+    void drawGlitchDialogue(const LogEntry& entry,size_t visibleCharacters,int frame) {
+    clearScreen();
+    drawHeader();
+
+    string border(50, '-');
+    string speaker = entry.speaker;
+    string displayedText = entry.text.substr(0, visibleCharacters);
+
+    // Vary the corruption intensity slightly.
+    int textChance = 20 + (frame % 3) * 5;
+
+    // Glitch the box.
+    border = aliza_text::corruptText(border, 30);
+
+    // Glitch the speaker name.
+    if (!speaker.empty()) {
+        speaker = aliza_text::corruptText(speaker, 35);
+    }
+
+    // Glitch the text currently being typed.
+    if (!displayedText.empty()) {
+        displayedText = aliza_text::corruptText(
+            displayedText,
+            textChance
+        );
+    }
+
+    if (speaker.empty()) {
+        // Narrator: only one line above the text.
+        cout << border << "\n\n";
+        }
+        else {
+            // Character: keep the speaker box.
+            cout << border << "\n";
+            cout << "                      " << speaker << "\n";
+            cout << border << "\n\n";
+    }
+
+    cout << "  " << displayedText << "\n\n";
+
+    cout << border << "\n";
+    cout << " [ENTER] Continue                 [TAB] View Log\n";
+    cout << "==================================================\n";
+}
 
     // ========================================
     // CONVERSATION LOG
@@ -173,24 +219,97 @@ namespace {
     // MAIN DIALOGUE FUNCTION
     // ========================================
 
-    void displayDialogue(const LogEntry& entry) {
+       void displayDialogue(const LogEntry& entry) {
         conversationLog.push_back(entry);
+
+        // ========================================
+        // CONTINUOUS GLITCH MODE
+        // ========================================
+
+        if (entry.effect == aliza_text::TextEffect::ContinuousGlitch) {
+
+            size_t visibleCharacters = 0;
+            int frame = 0;
+
+            auto nextCharacterTime = chrono::steady_clock::now();
+
+            while (true) {
+
+                auto now = chrono::steady_clock::now();
+
+                // Reveal characters according to typing speed.
+                if (typingDelay <= 0) {
+                    while (visibleCharacters < entry.text.size()) {
+
+                        char c = entry.text[visibleCharacters];
+
+                        if (c != ' ' && c != '\t') {
+                            playTypingSfx();
+                        }
+
+                        visibleCharacters++;
+                    }
+                }
+                else {
+                    while (
+                        visibleCharacters < entry.text.size() &&
+                        now >= nextCharacterTime
+                    ) {
+                        char c = entry.text[visibleCharacters];
+
+                        if (c != ' ' && c != '\t') {
+                            playTypingSfx();
+                        }
+
+                        visibleCharacters++;
+
+                        nextCharacterTime +=
+                            chrono::milliseconds(typingDelay);
+                    }
+                }
+
+                // Render the current typewriter + glitch frame.
+                drawGlitchDialogue(
+                    entry,
+                    visibleCharacters,
+                    frame++
+                );
+
+                // Accept input only after typing is complete.
+                if (visibleCharacters >= entry.text.size() && _kbhit()) {
+
+                    int key = readKey();
+
+                    if (key == 13) {
+                        break;
+                    }
+
+                    if (key == 9) {
+                        showLog();
+                    }
+                }
+
+                this_thread::sleep_for(
+                    chrono::milliseconds(120)
+                );
+            }
+
+            return;
+        }
+
+        // ========================================
+        // NORMAL DIALOGUE MODE
+        // ========================================
 
         drawDialogue(entry, true);
 
         while (true) {
             int key = readKey();
 
-            // Open conversation log
             if (key == 9) {
                 showLog();
-
-                // Re-display current dialogue without
-                // repeating the typewriter animation.
                 drawDialogue(entry, false);
             }
-
-            // Continue
             else if (key == 13) {
                 break;
             }

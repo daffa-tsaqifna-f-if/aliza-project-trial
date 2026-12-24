@@ -3,6 +3,8 @@
 
 #include <string>
 
+using namespace std;
+
 namespace aliza_text {
 
 enum class TextEffect {
@@ -24,11 +26,16 @@ enum class TextEffect {
     ContinuousGlitch
 };
 
-// Displays dialogue with the selected console text effect.
-// The default effect is ordinary typewriter text.
-void dialogue(const std::string& text,
-              TextEffect effect = TextEffect::Normal);
+// Generates a corrupted version of text.
+// Chance determines the percentage of characters that may be corrupted.
+string corruptText(const string& text, int chance = 28);
 
-} // namespace aliza_text
+// Displays dialogue with the selected text effect.
+void dialogue(
+    const string& text,
+    TextEffect effect = TextEffect::Normal
+);
 
-#endif // ALIZA_TEXT_EFFECTS_H
+}
+
+#endif
