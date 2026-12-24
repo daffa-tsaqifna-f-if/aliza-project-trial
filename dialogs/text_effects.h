@@ -20,7 +20,8 @@ enum class TextEffect {
     Rapid,
     Spaced,
     RandomCase,
-    Rainbow
+    Rainbow,
+    ContinuousGlitch
 };
 
 // Displays dialogue with the selected console text effect.
