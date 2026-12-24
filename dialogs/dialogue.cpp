@@ -222,7 +222,7 @@ namespace {
 
     void displayDialogue(const LogEntry& entry) {
         conversationLog.push_back(entry);
-
+        clearScreen();
         if (entry.effect == aliza_text::TextEffect::ContinuousGlitch) {
 
             atomic<size_t> visibleCharacters(0);
