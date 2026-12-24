@@ -8,9 +8,7 @@ namespace {
 }
 
 void story_1() {
-
     setScene("CLASSROOM - AFTERNOON");
-
     setTextSpeed(85);
     setTypingSfx(true);
 

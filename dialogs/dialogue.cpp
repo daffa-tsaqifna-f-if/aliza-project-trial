@@ -124,7 +124,7 @@ namespace {
     }
 
     void drawGlitchDialogue(const LogEntry& entry,size_t visibleCharacters,int frame) {
-    clearScreen();
+    cout << "\033[H";
     drawHeader();
 
     string border(50, '-');
@@ -135,11 +135,11 @@ namespace {
     int textChance = 8 + (frame % 3) * 3;
 
     // Glitch the box.
-    border = aliza_text::corruptText(border, 5);
+    border = aliza_text::corruptText(border, 30);
 
     // Glitch the speaker name.
     if (!speaker.empty()) {
-        speaker = aliza_text::corruptText(speaker, 15);
+        speaker = aliza_text::corruptText(speaker, 30);
     }
 
     // Glitch the text currently being typed.
