@@ -18,8 +18,6 @@ void story_1() {
     narrate("an outsider",aliza_text::TextEffect::ContinuousGlitch);
     narrate("which world do I really belong to?",aliza_text::TextEffect::ContinuousGlitch);
     narrate("...",aliza_text::TextEffect::ContinuousGlitch);
-    
-
 
     setTextSpeed(85);
     say(BINAR,"yea this is a run");
