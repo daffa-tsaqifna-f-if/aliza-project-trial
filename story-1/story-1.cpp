@@ -37,8 +37,8 @@ void story_1() {
     say(E,"now the world looks a bit more wonderful!");
     say(E,"let’s go go go! Explore! And maybe I’ll meet Alice or even the Queen Of Hearts.");
     say(E,"but... maybe i'll explore my new room first hehe");
-
-  
+    void quest_1();
+    say(E,"wha?");
 
 
 
@@ -47,6 +47,18 @@ void story_1() {
 }
 
 void quest_1(){
+    int answer = choice({
+    "I will.",
+    "Hmm..."
+});
 
+if (answer == 0) {
+    say(E, "Well then, hop we go!");
 }
-
+else if (answer == 1) {
+    say(E, "Don't scare me, young lady!");
+}
+else {
+    say(E, "...");
+}
+}

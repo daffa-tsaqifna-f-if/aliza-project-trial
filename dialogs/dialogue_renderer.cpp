@@ -1,5 +1,8 @@
 #include "dialogue_renderer.h"
 
+#define WIN32_LEAN_AND_MEAN
+#include <windows.h>
+
 #include <algorithm>
 #include <iostream>
 #include <sstream>
@@ -8,6 +11,23 @@
 using namespace std;
 
 namespace {
+
+// ========================================
+// ENABLE ANSI
+// ========================================
+
+void enableANSI() {
+    HANDLE output = GetStdHandle(STD_OUTPUT_HANDLE);
+    DWORD mode = 0;
+
+    if (GetConsoleMode(output, &mode)) {
+        SetConsoleMode(
+            output,
+            mode | ENABLE_VIRTUAL_TERMINAL_PROCESSING
+        );
+    }
+}
+
 
 // ========================================
 // BOX CONFIGURATION
@@ -94,6 +114,7 @@ vector<string> wrapText(const string& text) {
 // ========================================
 
 void clearDialogueScreen() {
+    enableANSI();
     system("cls");
 }
 
