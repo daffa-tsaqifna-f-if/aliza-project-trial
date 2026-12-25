@@ -8,13 +8,18 @@ namespace {
 }
 
 void story_1() {
-    setScene("CLASSROOM - AFTERNOON");
+
     setTextSpeed(120);
     setTypingSfx(true);
+    //intro
+    narrate("...",aliza_text::TextEffect::ContinuousGlitch);
+    narrate("Outsider",aliza_text::TextEffect::ContinuousGlitch);
+    narrate("I have always been",aliza_text::TextEffect::ContinuousGlitch);
+    narrate("an outsider",aliza_text::TextEffect::ContinuousGlitch);
+    narrate("which world do I really belong to?",aliza_text::TextEffect::ContinuousGlitch);
+    narrate("...",aliza_text::TextEffect::ContinuousGlitch);
+    
 
-    narrate("The room becomes completely silent.",aliza_text::TextEffect::ContinuousGlitch);
-    narrate("IT SCREAM FOR BLOOD",aliza_text::TextEffect::ContinuousGlitch);
-    // Disable typing sounds for this section
 
     setTextSpeed(85);
     say(BINAR,"yea this is a run");

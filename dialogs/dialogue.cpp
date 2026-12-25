@@ -1,363 +1,441 @@
 #include "dialogue.h"
+
+#include "dialogue_renderer.h"
+#include "dialogue_log.h"
 #include "sfx.h"
-#include <vector>
-#include <conio.h>
-#include <thread>
-#include <chrono>
+
 #include <algorithm>
-#include <atomic>
+#include <chrono>
+#include <conio.h>
+#include <cctype>
+#include <iostream>
+#include <thread>
+#include <vector>
 
 using namespace std;
 
-// ========================================
-// INTERNAL DATA
-// ========================================
-
-struct LogEntry {
-    string speaker;
-    string text;
-    aliza_text::TextEffect effect = aliza_text::TextEffect::Normal;
-};
-
 namespace {
-    vector<LogEntry> conversationLog;
 
-    string currentScene = "";
-    int typingDelay = 45;
+// ========================================
+// GLOBAL DIALOGUE SETTINGS
+// ========================================
 
-    const int PAGE_SIZE = 8;
+string currentScene = "";
 
-    const int KEY_UP = 1072;
-    const int KEY_DOWN = 1080;
+int typingSpeed = 45;
 
-    // ========================================
-    // SCREEN
-    // ========================================
+TypingMode defaultTypingMode = TypingMode::Character;
 
-    void clearScreen() {
-        system("cls");
+// ========================================
+// KEYBOARD
+// ========================================
+
+int readKey() {
+    int key = _getch();
+
+    if (key == 0 || key == 224) {
+        return 1000 + _getch();
     }
 
-    void drawHeader() {
-        cout << "==================================================\n";
-        cout << "                      ALIZA\n";
-        cout << "==================================================\n\n";
-
-        string sceneText = "[ " + currentScene + " ]";
-        int padding = max(0, (50 - static_cast<int>(sceneText.length())) / 2);
-
-        cout << string(padding, ' ') << sceneText << "\n\n";
-    }
-
-    // ========================================
-    // TYPEWRITER
-    // ========================================
-
-   void typeText(const string& text) {
-    for (char c : text) {
-
-        // Play a blip for every non-space character.
-            if (c != ' ' && c != '\t') {
-                playTypingSfx();
-            }
-
-        cout << c << flush;
-
-            
-
-            if (typingDelay > 0) {
-                this_thread::sleep_for(
-                    chrono::milliseconds(typingDelay)
-                );
-            }
-        }
-
-        cout << "\n";
-    }
-
-    // ========================================
-    // KEYBOARD
-    // ========================================
-
-    int readKey() {
-        int key = _getch();
-
-        // Arrow keys return an extended key code.
-        if (key == 0 || key == 224) {
-            return 1000 + _getch();
-        }
-
-        return key;
-    }
-
-    // ========================================
-    // DIALOGUE DISPLAY
-    // ========================================
-
-    void drawDialogue(const LogEntry& entry, bool animate) {
-        cout << "\033[H";
-        drawHeader();
-
-        cout << "--------------------------------------------------\n";
-        cout << "                      " << entry.speaker << "\n";
-        cout << "--------------------------------------------------\n\n";
-
-        cout << "  ";
-
-        if (animate) {
-
-        if (entry.effect == aliza_text::TextEffect::Normal) {
-            typeText(entry.text);
-            }
-            else {
-             aliza_text::dialogue(entry.text, entry.effect);
-                }
-            }
-            else {
-                cout << entry.text << "\n";
-                }
-
-        cout << "\n\n";
-        cout << "--------------------------------------------------\n";
-        cout << " [ENTER] Continue                 [TAB] View Log\n";
-        cout << "==================================================\n";
-    }
-
-    void drawGlitchDialogue(const LogEntry& entry,size_t visibleCharacters,int frame) {
-    cout << "\033[H";
-    drawHeader();
-
-    string border(50, '-');
-    string speaker = entry.speaker;
-    string displayedText = entry.text.substr(0, visibleCharacters);
-
-    // Vary the corruption intensity slightly.
-    int textChance = 8 + (frame % 3) * 3;
-
-    // Glitch the box.
-    border = aliza_text::corruptText(border, 30);
-
-    // Glitch the speaker name.
-    if (!speaker.empty()) {
-        speaker = aliza_text::corruptText(speaker, 30);
-    }
-
-    // Glitch the text currently being typed.
-    if (!displayedText.empty()) {
-        displayedText = aliza_text::corruptText(
-            displayedText,
-            textChance
-        );
-    }
-
-    if (speaker.empty()) {
-        // Narrator: only one line above the text.
-        cout << border << "\n\n";
-        }
-        else {
-            // Character: keep the speaker box.
-            cout << border << "\n";
-            cout << "                      " << speaker << "\n";
-            cout << border << "\n\n";
-    }
-
-    cout << "  " << displayedText << "\n\n";
-
-    cout << border << "\n";
-    cout << " [ENTER] Continue                 [TAB] View Log\n";
-    cout << "==================================================\n";
+    return key;
 }
 
-    // ========================================
-    // CONVERSATION LOG
-    // ========================================
-
-    void showLog() {
-        size_t maxStart = 0;
-
-        if (conversationLog.size() > PAGE_SIZE) {
-            maxStart = conversationLog.size() - PAGE_SIZE;
-        }
-
-        size_t start = maxStart;
-
-        while (true) {
-            clearScreen();
-
-            cout << "==================================================\n";
-            cout << "                CONVERSATION LOG\n";
-            cout << "==================================================\n\n";
-
-            size_t end = min(start + PAGE_SIZE,
-                             conversationLog.size());
-
-            for (size_t i = start; i < end; i++) {
-                cout << conversationLog[i].speaker << ":\n";
-                cout << "  " << conversationLog[i].text << "\n\n";
-            }
-
-            cout << "--------------------------------------------------\n";
-            cout << " [UP/DOWN] Scroll          [TAB/ESC] Return\n";
-            cout << "==================================================\n";
-
-            int key = readKey();
-
-            if (key == 9 || key == 27) {
-                return;
-            }
-
-            if (key == KEY_UP && start > 0) {
-                start--;
-            }
-
-            if (key == KEY_DOWN && start < maxStart) {
-                start++;
-            }
-        }
+int readKeyIfPressed() {
+    if (!_kbhit()) {
+        return -1;
     }
 
+    return readKey();
+}
+
+// ========================================
+// CHARACTER CHECK
+// ========================================
+
+bool isWhitespace(char c) {
+    return isspace(
+        static_cast<unsigned char>(c)
+    );
+}
+
+// ========================================
+// REVEAL NEXT CHARACTER
+// ========================================
+
+bool revealCharacter(
+    const string& text,
+    size_t& visible
+) {
+    if (visible >= text.size()) {
+        return false;
+    }
+
+    char c = text[visible];
+
+    visible++;
+
+    return !isWhitespace(c);
+}
+
+// ========================================
+// REVEAL NEXT WORD
+// ========================================
+
+bool revealWord(
+    const string& text,
+    size_t& visible
+) {
+    if (visible >= text.size()) {
+        return false;
+    }
+
+    // Skip the spaces before the next word.
+    while (
+        visible < text.size() &&
+        isWhitespace(text[visible])
+    ) {
+        visible++;
+    }
+
+    if (visible >= text.size()) {
+        return false;
+    }
+
+    // Reveal the complete word.
+    size_t wordStart = visible;
+
+    while (
+        visible < text.size() &&
+        !isWhitespace(text[visible])
+    ) {
+        visible++;
+    }
+
+    // Reveal the spaces after the word too.
+    while (
+        visible < text.size() &&
+        isWhitespace(text[visible])
+    ) {
+        visible++;
+    }
+
+    return visible > wordStart;
+}
+
+// ========================================
+// DIALOGUE DISPLAY
+// ========================================
+
+void displayDialogue(
+    const string& speaker,
+    const string& text,
+    const DialogueOptions& options
+) {
+    addDialogueLog(speaker, text);
+
+    clearDialogueScreen();
+
+    TypingMode selectedMode = options.typingMode;
+
+    if (selectedMode == TypingMode::Default) {
+        selectedMode = defaultTypingMode;
+    }
+
+    size_t visible = 0;
+
+    bool finished = text.empty();
+
+    int frame = 0;
+
+    auto now = chrono::steady_clock::now();
+
+    auto nextReveal = now + chrono::milliseconds(
+        typingSpeed
+    );
+
+    auto lastFrame = now;
+
+    const int FRAME_INTERVAL = 80;
+
     // ========================================
-    // MAIN DIALOGUE FUNCTION
+    // MAIN UPDATE LOOP
     // ========================================
 
-    void displayDialogue(const LogEntry& entry) {
-        conversationLog.push_back(entry);
-        clearScreen();
-        if (entry.effect == aliza_text::TextEffect::ContinuousGlitch) {
+    while (true) {
 
-            atomic<size_t> visibleCharacters(0);
+        now = chrono::steady_clock::now();
 
-            int frame = 0;
+        bool redraw = false;
 
-            // Typing runs independently from the glitch animation.
-            thread typingThread([&]() {
+        // ====================================
+        // KEYBOARD INPUT
+        // ====================================
 
-                for (size_t i = 0; i < entry.text.size(); i++) {
+        int key = readKeyIfPressed();
 
-                    char c = entry.text[i];
+        if (key != -1) {
 
-                    if (c != ' ' && c != '\t') {
-                        playTypingSfx();
-                    }
-
-                    visibleCharacters.store(i + 1);
-
-                    if (typingDelay > 0) {
-                        this_thread::sleep_for(
-                            chrono::milliseconds(typingDelay)
-                        );
-                    }
-                }
-            });
-
-            // Glitch animation runs at its own interval.
-            while (true) {
-
-                size_t currentCharacters = visibleCharacters.load();
-
-                drawGlitchDialogue(
-                    entry,
-                    currentCharacters,
-                    frame++
-                );
-
-                // Only allow continuing after typing finishes.
-                if (currentCharacters >= entry.text.size() && _kbhit()) {
-
-                    int key = readKey();
-
-                    if (key == 13) {
-                        break;
-                    }
-
-                    if (key == 9) {
-                        showLog();
-                        clearScreen();
-                    }
-                }
-
-                this_thread::sleep_for(
-                    chrono::milliseconds(120)
-                );
-            }
-
-            typingThread.join();
-
-            return;
-        }
-
-        // Normal dialogue mode remains unchanged.
-        drawDialogue(entry, true);
-
-        while (true) {
-            int key = readKey();
-
+            // TAB opens the conversation log.
             if (key == 9) {
-                showLog();
-                drawDialogue(entry, false);
+
+                showDialogueLog();
+
+                clearDialogueScreen();
+
+                redraw = true;
+                lastFrame = chrono::steady_clock::now();
             }
-            else if (key == 13) {
+
+            // ENTER finishes the current text.
+            else if (!finished && key == 13) {
+
+                visible = text.size();
+                finished = true;
+
+                redraw = true;
+            }
+
+            // ENTER or SPACE advances after typing.
+            else if (
+                finished &&
+                (key == 13 || key == 32)
+            ) {
                 break;
             }
         }
+
+        // ====================================
+        // TEXT REVEAL
+        // ====================================
+
+        if (
+            !finished &&
+            now >= nextReveal
+        ) {
+
+            size_t previousVisible = visible;
+
+            bool playSound = false;
+
+            if (selectedMode == TypingMode::Word) {
+
+                playSound = revealWord(text, visible);
+            }
+            else {
+
+                playSound = revealCharacter(text, visible);
+            }
+
+            if (playSound) {
+                playTypingSfx();
+            }
+
+            redraw = true;
+
+            if (visible >= text.size()) {
+                finished = true;
+            }
+            else {
+
+                int delay = typingSpeed;
+
+                if (selectedMode == TypingMode::Word) {
+
+                    // Word mode keeps approximately the same
+                    // reading duration as character mode.
+                    int revealedCount = static_cast<int>(
+                        visible - previousVisible
+                    );
+
+                    delay *= max(1, revealedCount);
+                }
+
+                delay = aliza_text::getEffectDelay(
+                    options.effect,
+                    delay
+                );
+
+                nextReveal = now + chrono::milliseconds(
+                    max(0, delay)
+                );
+            }
+        }
+
+        // ====================================
+        // ANIMATION UPDATE
+        // ====================================
+
+        bool continuousAnimation =
+            options.effect ==
+            aliza_text::TextEffect::ContinuousGlitch;
+
+        bool shouldAnimate =
+            !finished || continuousAnimation;
+
+        if (
+            shouldAnimate &&
+            now - lastFrame >= chrono::milliseconds(
+                FRAME_INTERVAL
+            )
+        ) {
+            redraw = true;
+        }
+
+        // ====================================
+        // DRAW SCREEN
+        // ====================================
+
+        if (redraw) {
+
+            int frameToDraw = frame;
+
+            // Always show the completed text after typing.
+            if (
+                finished &&
+                options.effect ==
+                aliza_text::TextEffect::Flicker
+            ) {
+                frameToDraw = 1;
+            }
+
+            drawDialogueFrame(
+                currentScene,
+                speaker,
+                text.substr(0, visible),
+                options.effect,
+                frameToDraw,
+                finished
+            );
+
+            frame++;
+
+            lastFrame = chrono::steady_clock::now();
+        }
+
+        // Small sleep prevents the loop from constantly
+        // consuming CPU while waiting for the next event.
+        this_thread::sleep_for(
+            chrono::milliseconds(5)
+        );
     }
 }
 
+}
+
 // ========================================
-// PUBLIC FUNCTIONS
+// GLOBAL SETTINGS
 // ========================================
 
 void setScene(const string& sceneName) {
     currentScene = sceneName;
 }
 
-void setTextSpeed(int delay) {
-    typingDelay = max(0, delay);
+void setTextSpeed(int delayMs) {
+    typingSpeed = max(0, delayMs);
 }
+
+void setTypingMode(TypingMode mode) {
+
+    if (mode == TypingMode::Default) {
+        return;
+    }
+
+    defaultTypingMode = mode;
+}
+
+// ========================================
+// SAY
+// ========================================
 
 void say(
     const Speaker& speaker,
     const string& text,
     aliza_text::TextEffect effect
 ) {
-    LogEntry entry;
+    DialogueOptions options;
 
-    entry.speaker = speaker.name;
-    entry.text = text;
-    entry.effect = effect;
+    options.effect = effect;
+    options.typingMode = TypingMode::Default;
 
-    displayDialogue(entry);
+    displayDialogue(
+        speaker.name,
+        text,
+        options
+    );
 }
+
+void say(
+    const Speaker& speaker,
+    const string& text,
+    const DialogueOptions& options
+) {
+    displayDialogue(
+        speaker.name,
+        text,
+        options
+    );
+}
+
+// ========================================
+// NARRATE
+// ========================================
 
 void narrate(
     const string& text,
     aliza_text::TextEffect effect
 ) {
-    LogEntry entry;
+    DialogueOptions options;
 
-    entry.speaker = "";
-    entry.text = text;
-    entry.effect = effect;
+    options.effect = effect;
+    options.typingMode = TypingMode::Default;
 
-    displayDialogue(entry);
+    displayDialogue(
+        "",
+        text,
+        options
+    );
 }
 
+void narrate(
+    const string& text,
+    const DialogueOptions& options
+) {
+    displayDialogue(
+        "",
+        text,
+        options
+    );
+}
+
+// ========================================
+// CHOICE
+// ========================================
+
 int choice(const vector<string>& options) {
+
     if (options.empty()) {
         return -1;
     }
 
     size_t selected = 0;
 
+    const int KEY_UP = 1072;
+    const int KEY_DOWN = 1080;
+
     while (true) {
-        clearScreen();
-        drawHeader();
+
+        clearDialogueScreen();
+
+        cout << "==================================================\n";
+        cout << "                      ALIZA\n";
+        cout << "==================================================\n\n";
 
         cout << "--------------------------------------------------\n";
         cout << "                       CHOICE\n";
         cout << "--------------------------------------------------\n\n";
 
         for (size_t i = 0; i < options.size(); i++) {
+
             cout << (i == selected ? "  > " : "    ");
             cout << options[i] << "\n";
         }
@@ -371,17 +449,25 @@ int choice(const vector<string>& options) {
         if (key == KEY_UP && selected > 0) {
             selected--;
         }
-        else if (key == KEY_DOWN && selected + 1 < options.size()) {
+        else if (
+            key == KEY_DOWN &&
+            selected + 1 < options.size()
+        ) {
             selected++;
         }
         else if (key == 9) {
-            showLog();
+
+            showDialogueLog();
+
         }
         else if (key == 13) {
-            conversationLog.push_back({"YOU", options[selected]});
+
+            addDialogueLog("YOU", options[selected]);
+
             return static_cast<int>(selected);
         }
         else if (key == 27) {
+
             return -1;
         }
     }

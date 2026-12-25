@@ -1,5 +1,5 @@
-#ifndef ALIZA_TEXT_EFFECTS_H
-#define ALIZA_TEXT_EFFECTS_H
+#ifndef TEXT_EFFECTS_H
+#define TEXT_EFFECTS_H
 
 #include <string>
 
@@ -9,32 +9,29 @@ namespace aliza_text {
 
 enum class TextEffect {
     Normal,
-    Shaky,
-    Glitch,
-    Stutter,
-    Unstable,
-    Zalgo,
-    Flicker,
-    Reverse,
-    Wave,
-    Echo,
-    Vanish,
-    Rapid,
-    Spaced,
-    RandomCase,
     Rainbow,
-    ContinuousGlitch
+    Glitch,
+    ContinuousGlitch,
+    Shaky,
+    Flicker,
+    Fade,
+    Wave,
+    RandomCase,
+    Stutter,
+    Unstable
 };
 
-// Generates a corrupted version of text.
-// Chance determines the percentage of characters that may be corrupted.
-string corruptText(const string& text, int chance = 28);
-
-// Displays dialogue with the selected text effect.
-void dialogue(
+string applyEffect(
     const string& text,
-    TextEffect effect = TextEffect::Normal
+    TextEffect effect,
+    int frame
 );
+
+int getEffectOffset(TextEffect effect, int frame);
+
+bool shouldShowEffect(TextEffect effect, int frame);
+
+int getEffectDelay(TextEffect effect, int baseDelay);
 
 }
 
