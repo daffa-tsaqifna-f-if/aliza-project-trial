@@ -103,6 +103,7 @@ void clearDialogueScreen() {
 
 void drawDialogueFrame(
     const string& scene,
+    aliza_text::TextEffect sceneEffect,
     const string& speaker,
     const string& text,
     aliza_text::TextEffect effect,
@@ -120,8 +121,29 @@ void drawDialogueFrame(
     cout << string(BOX_WIDTH, '=') << "\n\n";
 
     if (!scene.empty()) {
-        cout << centerText("[ " + scene + " ]") << "\n\n";
+
+    string sceneText = centerText("[ " + scene + " ]");
+
+    if (aliza_text::shouldShowEffect(sceneEffect, frame)) {
+
+        int offset = aliza_text::getEffectOffset(
+            sceneEffect,
+            frame
+        );
+
+        if (offset > 0) {
+            cout << string(offset, ' ');
+        }
+
+        cout << aliza_text::applyEffect(
+            sceneText,
+            sceneEffect,
+            frame
+        );
     }
+
+    cout << "\n\n";
+}
 
     // Speaker layout
     if (!speaker.empty()) {

@@ -3,8 +3,7 @@
 #include "../dialogs/dialogue.h"
 
 namespace {
-    const Speaker BINAR = {"BINAR"};
-    const Speaker ELIZA = {"ELIZA"};
+    const Speaker E = {"ELIZA"};
 }
 
 void story_1() {
@@ -20,7 +19,34 @@ void story_1() {
     narrate("...",aliza_text::TextEffect::ContinuousGlitch);
 
     setTextSpeed(85);
-    say(BINAR,"yea this is a run");
+    setScene("Eliza's room ");
+
+    narrate("Eliza was reading a book");
+    narrate("the alice in wonderland book");
+
+    say(E,"this…");
+    say(E,"This book is amazing!!!");
+    say(E,"Alice in wonderland, I love it so much! I wanna explore wonderland too!");
+    say(E,"this reminds me, I saw a strange lady with a strange scents and clothes yesterday");
+    say(E,"she told me that my imagination is the most powerful things to ever exist");
+    say(E,"I’ll just, hmmmm");
+    say(E,"...");
+
+    setScene("Eliza's room ", aliza_text::TextEffect::Rainbow);
+    say(E,"there we go");
+    say(E,"now the world looks a bit more wonderful!");
+    say(E,"let’s go go go! Explore! And maybe I’ll meet Alice or even the Queen Of Hearts.");
+    say(E,"but... maybe i'll explore my new room first hehe");
+
+  
+
+
+
     setTypingSfx(false);
     system("cls");
 }
+
+void quest_1(){
+
+}
+

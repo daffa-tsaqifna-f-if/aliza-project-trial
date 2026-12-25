@@ -11,6 +11,7 @@ void clearDialogueScreen();
 
 void drawDialogueFrame(
     const string& scene,
+    aliza_text::TextEffect sceneEffect,
     const string& speaker,
     const string& text,
     aliza_text::TextEffect effect,

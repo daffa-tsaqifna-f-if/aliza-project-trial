@@ -21,6 +21,7 @@ namespace {
 // ========================================
 
 string currentScene = "";
+aliza_text::TextEffect currentSceneEffect = aliza_text::TextEffect::Normal;
 
 int typingSpeed = 45;
 
@@ -266,8 +267,8 @@ void displayDialogue(
         // ====================================
 
         bool continuousAnimation =
-            options.effect ==
-            aliza_text::TextEffect::ContinuousGlitch;
+        options.effect == aliza_text::TextEffect::ContinuousGlitch ||
+        currentSceneEffect == aliza_text::TextEffect::ContinuousGlitch;
 
         bool shouldAnimate =
             !finished || continuousAnimation;
@@ -292,20 +293,24 @@ void displayDialogue(
             // Always show the completed text after typing.
             if (
                 finished &&
-                options.effect ==
-                aliza_text::TextEffect::Flicker
-            ) {
+                (
+                    options.effect == aliza_text::TextEffect::Flicker ||
+                    currentSceneEffect == aliza_text::TextEffect::Flicker
+                )
+            )
+            {
                 frameToDraw = 1;
             }
 
             drawDialogueFrame(
-                currentScene,
-                speaker,
-                text.substr(0, visible),
-                options.effect,
-                frameToDraw,
-                finished
-            );
+            currentScene,
+            currentSceneEffect,
+            speaker,
+            text.substr(0, visible),
+            options.effect,
+            frameToDraw,
+            finished
+        );
 
             frame++;
 
@@ -326,8 +331,9 @@ void displayDialogue(
 // GLOBAL SETTINGS
 // ========================================
 
-void setScene(const string& sceneName) {
+void setScene(const string& sceneName,aliza_text::TextEffect effect) {
     currentScene = sceneName;
+    currentSceneEffect = effect;
 }
 
 void setTextSpeed(int delayMs) {

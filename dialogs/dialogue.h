@@ -25,7 +25,7 @@ struct DialogueOptions {
 };
 
 // Global settings
-void setScene(const string& sceneName);
+void setScene(const string& sceneName,aliza_text::TextEffect effect = aliza_text::TextEffect::Normal);
 void setTextSpeed(int delayMs);
 void setTypingMode(TypingMode mode);
 

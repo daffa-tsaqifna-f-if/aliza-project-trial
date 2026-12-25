@@ -5,4 +5,6 @@ using namespace std;
 
 void story_1();
 
+void quest_1();
+
 #endif

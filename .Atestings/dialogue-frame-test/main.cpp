@@ -1,5 +1,14 @@
 #define WIN32_LEAN_AND_MEAN
 #define NOMINMAX
+
+#ifndef _WIN32_WINNT
+#define _WIN32_WINNT 0x0600
+#endif
+
+#ifndef WINVER
+#define WINVER 0x0600
+#endif
+
 #include <windows.h>
 
 #include <algorithm>
@@ -488,16 +497,16 @@ void drawDialogue(HWND hwnd, AppState& state, HDC dc) {
     int lineHeight = metrics.tmHeight + max(8, state.cellHeight * 2);
     int totalHeight = static_cast<int>(wrappedLines.size()) * lineHeight;
 
-    int y = state.dialogueRect.top +
-        max(0, (
-            state.dialogueRect.bottom -
-            state.dialogueRect.top -
-            totalHeight
-        ) / 2);
+    int y = static_cast<int>(state.dialogueRect.top) +
+    static_cast<int>(max(0L, (
+        state.dialogueRect.bottom -
+        state.dialogueRect.top -
+        totalHeight
+    ) / 2));
 
     int offset = aliza_text::getEffectOffset(
-        line.effect,
-        frame
+    line.effect,
+    frame
     );
 
     int x = state.dialogueRect.left + 18 + offset;
