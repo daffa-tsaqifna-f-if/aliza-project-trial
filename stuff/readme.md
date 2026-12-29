@@ -217,6 +217,10 @@ Eliza: I will Alice.
 [ walk towards exit, player will explore map wonderland 4, 5, 6. everytime the player touch the mob, turn base battle will begin]
 [TURN BASE SYSTEM, 
 THERES HP AND POWER, EVERYTIME PLAYER USE SKILL IT WILL TOOK SOME POWER. PLAYER CAN REVIVE TEAM MATES & ELIZA BY INTERACTING WITH MUSHROOMS SCATTERED AROUND THE MAP]
+
+
+
+# act 5
 [Map 7 wonderland, a dark forest, Cheshire Cat(C) appears]
 [player enter the map, automatically walk towards infront of the tree with signs. Player look backward, to the right side, and backward again]
 [npc cheshire cat slowly fades in, cue sfx]
@@ -282,6 +286,9 @@ QOH: Off with her head.
 [cg of the execution]
 [black screen fade in]
 [back to map Eliza normal room]
+
+
+# act 6
 [small CGs here]
 Eliza: AHHHHHHHHHHHHH
 Eliza: NO NO NOOOOOOO
