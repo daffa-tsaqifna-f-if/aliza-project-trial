@@ -24,6 +24,9 @@ which world do I really belong to?
 # act 1
 ## eliza's room 
 
+Eliza was reading a book
+the alice in wonderland book
+
 Eliza: this…
 Eliza: This book is amazing!!!
 Eliza: Alice in wonderland, I love it so much! I wanna explore wonderland too!
@@ -102,16 +105,17 @@ and a White Rabbit that looks restless
 
 ## road of the wonderland
 
-
- 
-[in the middle of the map, enemy black card soldier appears]
+as Eliza and White Rabbit walked through the road of the wonder land they encounter a Black Card soldier
 
 WR: oh no, it’s a card soldier
 WR: due to my role I can’t really fight with it. Young lady, be a dear and please defeat it AHHHHHH
-##combat trigger against 1(?) black card soldier
-(skip for now)(add dialogue in combat)
-##end combat
-##cut scenes
+
+## combat against black card soldier
+
+
+## end of combat
+
+
 WR: Young lady, you were incredible! I can’t believe you’re that strong
 WR: must be because of the power of your imagination
 Eliza: my imagination?
@@ -119,14 +123,21 @@ WR: Why, yes. Your imagination is a powerful power, and daydreaming is your weap
 (imaginary weapons?)
 WR: So continue wielding it. For our sake.
  
-[players continue walking towards map exit]
-[map wonderland 3]
-##cut scenes
-[note, yellowish green bg, pink long table, lots of weird colorful chairs]
-[player arrives at map, and a scene unfold, the WR appears beside player]
-[Alice  (A) and Mad Hatter (M) sitting/diri just standing on the chairs]
-[npc Alice walks toward the player]
-A: How curious, another person who seems logical
+
+
+
+
+
+
+# act 3
+## tea party
+
+as the duo continue their journey they finally arrived at the tea party
+when they arrived they saw 2 figure standing near the tea table
+
+A: How curious, another person who seems logical // use ???
+one of them comes closer to Eliza
+
 A: And who might you be?
 Eliza: whaaaaaa ah aa- uh
 WR: Alice, you scared the young lady!
@@ -139,6 +150,7 @@ WR: Well this young lady is, wait what’s her name again?
 Eliza: it’s Eliza… My name…
 A: Such peculiar name, i must say i quite like it myself
 Eliza: Wha- i much prefer the name Alice, it’s really cute and charming
+
 WR: Ahem, oh dear oh dear Late! I’m almost late for the tea party!
 A: Since we’re already here, let’s start the tea party!
 A: Eliza you should sit with me, we must talk!
@@ -146,6 +158,7 @@ A: I have lots of things im quite curious about
 Eliza: Alright
 Eliza: (It’s Alice! the protagonist of my favorite storybook)
 Eliza: (I’m so sooo happy!)
+
 [vn part end, the player need to walk towards one of the chairs to initiate the next scene]
 M: …
 M: No room! No ROOM!
@@ -198,6 +211,9 @@ WR: We just had tea, you Lunatic Hatter!
 A: how queer it is
 A: Such a strange land, Eliza stick close to me alright?
 Eliza: I will Alice.
+
+
+# act 4
 [ walk towards exit, player will explore map wonderland 4, 5, 6. everytime the player touch the mob, turn base battle will begin]
 [TURN BASE SYSTEM, 
 THERES HP AND POWER, EVERYTIME PLAYER USE SKILL IT WILL TOOK SOME POWER. PLAYER CAN REVIVE TEAM MATES & ELIZA BY INTERACTING WITH MUSHROOMS SCATTERED AROUND THE MAP]

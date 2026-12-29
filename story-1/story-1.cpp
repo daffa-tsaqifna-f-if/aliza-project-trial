@@ -37,7 +37,7 @@ void story_1() {
     say(E,"now the world looks a bit more wonderful!");
     say(E,"let’s go go go! Explore! And maybe I’ll meet Alice or even the Queen Of Hearts.");
     say(E,"but... maybe i'll explore my new room first hehe");
-    void quest_1();
+    quest_1();
     say(E,"wha?");
 
 
