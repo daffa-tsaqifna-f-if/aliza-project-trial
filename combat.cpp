@@ -1,4 +1,5 @@
 #include "combat.h"
+#include "dialogs/combat_renderer.h"
 #include <iostream>
 #include <cmath>
 #include <algorithm>
