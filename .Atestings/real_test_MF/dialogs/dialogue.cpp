@@ -177,7 +177,7 @@ void displayDialogue(
         if (key != -1) {
 
             // TAB opens the conversation log.
-            if (key == 9) {
+            if (key == 9 && !isDialoguePanelMode()) {
 
                 showDialogueLog();
 
