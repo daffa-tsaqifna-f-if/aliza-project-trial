@@ -189,8 +189,7 @@ void combat(player &p, Enemy &e) {
     combat_stack history;
     history.top = nullptr;
 
-    cout << "\n========== COMBAT ==========\n";
-    cout << aliza.nama << " VS " << enemy.nama << "\n";
+   showCombatMessage(aliza, enemy, "A battle begins against " + enemy.nama + "!");
 
     while (aliza.stats.current.hp > 0 &&
            enemy.stats.current.hp > 0) {
@@ -246,7 +245,7 @@ void combat(player &p, Enemy &e) {
         // ==================== FLEE ====================
 
         if (choice == 0) {
-            cout << "\n" << aliza.nama << " escaped!\n";
+            showCombatMessage(aliza, enemy, "You fled from combat.");
             clearStack(history);
             return;
         }
@@ -268,14 +267,7 @@ void combat(player &p, Enemy &e) {
             aliza.status = previous.aliza_status;
             enemy.status = previous.enemy_status;
 
-            cout << "\n========== TIME REWIND ==========\n";
-            cout << "Time has been reversed!\n";
-
-            cout << aliza.nama << " HP: "
-                 << aliza.stats.current.hp << "\n";
-
-            cout << enemy.nama << " HP: "
-                 << enemy.stats.current.hp << "\n";
+            
 
             continue;
         }
