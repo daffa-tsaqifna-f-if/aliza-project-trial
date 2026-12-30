@@ -249,10 +249,6 @@ string buildMapRow(
 
         int mapX = camera.x + screenX;
 
-        bool insidePlayerColumn =
-            mapX >= player.x &&
-            mapX < player.x + PLAYER_WIDTH;
-
         if (mapX == player.x && mapY == player.y) {
             output += '@';
         }
@@ -282,7 +278,7 @@ void renderMap(
 
     cout << "Map: " << map.width << " x " << map.height
          << " | Camera: " << camera.x << ", " << camera.y
-         << " | WASD / Arrows: Move | Q: Quit";
+         << " | WASD / Arrows: Move | E: Interact | Q: Quit";
 
     // Draw visible map
     for (int y = 0; y < camera.height; y++) {
@@ -538,25 +534,22 @@ int main() {
     }
 
     camera.width = min(
-        map.width,
-        max(1, terminalWidth - 1)
+    map.width,
+    max(1, terminalWidth * 3 / 4)
     );
 
     const int DIALOGUE_PANEL_HEIGHT = 18;
-    const int STATUS_HEIGHT = 2;
-    const int MAP_GAP = 1;
 
     int dialoguePanelTop =
         terminalHeight - DIALOGUE_PANEL_HEIGHT;
 
-    int availableMapHeight =
-        dialoguePanelTop - HEADER_HEIGHT - STATUS_HEIGHT - MAP_GAP;
-
+    // Use the full available height while exploring.
     camera.height = min(
         map.height,
-        max(1, availableMapHeight)
+        max(1, terminalHeight - HEADER_HEIGHT - 2)
     );
 
+    // Keep the dialogue panel configured at the bottom.
     setDialoguePanel(
         dialoguePanelTop,
         DIALOGUE_PANEL_HEIGHT
@@ -564,6 +557,7 @@ int main() {
     updateCamera(camera, player, map);
 
     string status = "Ready";
+    bool npcTalked = false;
 
     // Clear screen once
     cout << "\033[2J\033[H";
@@ -582,6 +576,63 @@ int main() {
 
         if (input.quit) {
             break;
+        }
+        // NPC INTERACTION
+        if (input.interact) {
+
+            if (!npcTalked && isAdjacent(player, npc)) {
+
+                npcTalked = true;
+
+                Speaker testSpeaker{"A"};
+
+               // Temporarily make room for the dialogue panel.
+int normalMapHeight = camera.height;
+
+const int STATUS_HEIGHT = 2;
+const int MAP_GAP = 1;
+
+camera.height = min(
+    map.height,
+    max(
+        1,
+        dialoguePanelTop - HEADER_HEIGHT - STATUS_HEIGHT - MAP_GAP
+    )
+);
+
+updateCamera(camera, player, map);
+
+// Redraw the map in the reduced area.
+renderMap(map, player, npc, camera);
+updateStatus(player, status, camera);
+
+// Display dialogue.
+            say(
+                testSpeaker,
+                "Hello. This is a dialogue integration test."
+            );
+
+            // Restore the original map height.
+            camera.height = normalMapHeight;
+
+            updateCamera(camera, player, map);
+
+            // Clear dialogue and redraw the complete map.
+            clearDialogueScreen();
+            renderMap(map, player, npc, camera);
+
+            status = "Dialogue completed.";
+            }
+            else if (npcTalked) {
+                status = "A has nothing else to say.";
+            }
+            else {
+                status = "Move next to A before interacting.";
+            }
+
+            updateStatus(player, status, camera);
+
+            continue;
         }
 
         Position oldPlayer = player;
@@ -605,7 +656,7 @@ int main() {
             if (camera.x != oldCamera.x ||
                 camera.y != oldCamera.y) {
 
-                renderMap(map, player, camera);
+                renderMap(map, player, npc, camera);
             }
             else {
                 // Camera did not move:
