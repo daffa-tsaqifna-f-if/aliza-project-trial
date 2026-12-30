@@ -37,6 +37,16 @@ void enableANSI() {
 const int BOX_WIDTH = 50;
 const char BORDER_CHARACTER = '-';
 const string GAME_TITLE = "ALIZA";
+bool dialoguePanelEnabled = false;
+int dialoguePanelTopRow = 0;
+int dialoguePanelHeight = 0;
+
+void clearDialoguePanel() {
+    for (int row = 0; row < dialoguePanelHeight; row++) {
+        cout << "\033[" << dialoguePanelTopRow + row + 1 << ";1H";
+        cout << "\033[2K";
+    }
+}
 
 // ========================================
 // CENTER TEXT
@@ -112,6 +122,16 @@ vector<string> wrapText(const string& text) {
 // ========================================
 // CLEAR SCREEN
 // ========================================
+
+void setDialoguePanel(int topRow, int height) {
+    dialoguePanelTopRow = max(0, topRow);
+    dialoguePanelHeight = max(1, height);
+    dialoguePanelEnabled = true;
+}
+
+bool isDialoguePanelMode() {
+    return dialoguePanelEnabled;
+}
 
 void clearDialogueScreen() {
     enableANSI();

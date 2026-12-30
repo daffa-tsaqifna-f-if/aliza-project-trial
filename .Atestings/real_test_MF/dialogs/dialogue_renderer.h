@@ -8,6 +8,9 @@
 using namespace std;
 
 void clearDialogueScreen();
+void setDialoguePanel(int topRow, int height);
+bool isDialoguePanelMode();
+
 
 void drawDialogueFrame(
     const string& scene,
