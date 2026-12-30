@@ -106,11 +106,6 @@ void showCombatMessage(
 
 
 
-
-
-
-
-
 // ==================== STACK ADT ====================
 
 bool isEmpty(const combat_stack &s) {
@@ -153,8 +148,6 @@ int calculate_damage(int raw_damage, int target_def) {
                       (1.0f + 0.06f * abs(target_def));
 
     float final_damage = raw_damage * (1.0f - reduction);
-
-    cout << "Damage Reduction: " << reduction * 100 << "%\n";
 
     return max(1, (int)round(final_damage));
 }
@@ -255,7 +248,7 @@ void combat(player &p, Enemy &e) {
         if (choice == -1) {
 
             if (isEmpty(history)) {
-                cout << "\nNo previous timeline available!\n";
+                showCombatMessage(aliza, enemy, "No previous timeline available!");
                 continue;
             }
 
@@ -267,7 +260,7 @@ void combat(player &p, Enemy &e) {
             aliza.status = previous.aliza_status;
             enemy.status = previous.enemy_status;
 
-            
+            showCombatMessage(aliza, enemy, "Time rewinds. The previous state is restored.");
 
             continue;
         }
@@ -281,16 +274,13 @@ void combat(player &p, Enemy &e) {
         }
 
         if (selected == nullptr || choice < 1) {
-            cout << "Invalid ability choice!\n";
+            showCombatMessage(aliza, enemy, "Invalid ability choice!");
             continue;
         }
 
         ability_info &ability = selected->info;
 
-        cout << "\n" << aliza.nama
-             << " uses " << ability.name << "!\n";
-
-        // ==================== EXECUTE ABILITY ====================
+        string actionMessage = aliza.nama + " uses " + ability.name + "!";
 
         switch (ability.type) {
 
@@ -306,7 +296,7 @@ void combat(player &p, Enemy &e) {
                 if (enemy.stats.current.hp < 0)
                     enemy.stats.current.hp = 0;
 
-                cout << "Dealt " << damage << " damage!\n";
+                actionMessage += "\nDealt " + to_string(damage) + " damage!";
                 break;
             }
 
@@ -315,33 +305,32 @@ void combat(player &p, Enemy &e) {
 
                 int healed = restore_hp(aliza, ability.value1);
 
-                cout << "Recovered " << healed << " HP!\n";
+                actionMessage += "\nRecovered " + to_string(healed) + " HP!";
                 break;
             }
 
             default:
-                cout << "This ability type is not implemented yet!\n";
+                showCombatMessage(aliza, enemy, "This ability type is not implemented yet!");
                 continue;
         }
+
+        showCombatMessage(aliza, enemy, actionMessage);
 
         // ==================== CHECK ENEMY DEATH ====================
 
         if (enemy.stats.current.hp <= 0) {
             enemy.status = status::dead;
-            cout << "\n" << enemy.nama << " was defeated!\n";
+            showCombatMessage(aliza, enemy, enemy.nama + " was defeated!");
             break;
         }
 
         // ==================== ENEMY TURN ====================
 
-        cout << "\n========== ENEMY TURN ==========\n";
-
         ability_node* enemy_ability = enemy.abilities.first;
 
         if (enemy_ability == nullptr) {
-            cout << enemy.nama << " has no abilities!\n";
+            showCombatMessage(aliza, enemy, enemy.nama + " has no abilities!");
 
-            // Save this completed round
             push(history, before_round);
             continue;
         }
@@ -358,17 +347,19 @@ void combat(player &p, Enemy &e) {
             if (aliza.stats.current.hp < 0)
                 aliza.stats.current.hp = 0;
 
-            cout << enemy.nama << " uses "
-                 << enemy_ability->info.name << "!\n";
-
-            cout << "Dealt " << damage << " damage!\n";
+            showCombatMessage(
+                aliza,
+                enemy,
+                enemy.nama + " uses " + enemy_ability->info.name +
+                "!\nDealt " + to_string(damage) + " damage!"
+            );
         }
 
         // ==================== CHECK PLAYER DEATH ====================
 
         if (aliza.stats.current.hp <= 0) {
             aliza.status = status::dead;
-            cout << "\n" << aliza.nama << " was defeated!\n";
+            showCombatMessage(aliza, enemy, aliza.nama + " was defeated!");
             break;
         }
 
@@ -378,13 +369,14 @@ void combat(player &p, Enemy &e) {
 
     // ==================== COMBAT END ====================
 
-    cout << "\n========== COMBAT END ==========\n";
-
-    cout << aliza.nama << " HP: "
-         << aliza.stats.current.hp << "\n";
-
-    cout << enemy.nama << " HP: "
-         << enemy.stats.current.hp << "\n";
+    showCombatMessage(
+        aliza,
+        enemy,
+        "COMBAT END\n" +
+        aliza.nama + " HP: " + to_string(aliza.stats.current.hp) +
+        "\n" +
+        enemy.nama + " HP: " + to_string(enemy.stats.current.hp)
+    );
 
     clearStack(history);
 }

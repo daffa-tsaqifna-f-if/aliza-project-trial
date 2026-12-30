@@ -32,7 +32,8 @@ void welcome(player &p, Enemy &e){
                 this_thread::sleep_for(chrono::seconds(1));
                 system("cls");
                 combat(p, e);
-                return;
+                system("cls");
+                break;
             case 0:
                 system("cls");
                 cout << "Goodbye!\n";
