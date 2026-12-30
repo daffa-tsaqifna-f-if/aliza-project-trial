@@ -564,35 +564,6 @@ bool isAdjacent(
     return dx + dy == 1;
 }
 
-const string ELIZA_SPRITE_ART = R"ELIZA(
-PASTE YOUR ENTIRE ASCII SPRITE HERE
-)ELIZA";
-
-vector<string> loadSpriteRows(const string &art) {
-    stringstream input(art);
-    vector<string> sprite;
-    string line;
-
-    while (getline(input, line)) {
-        sprite.push_back(line);
-    }
-
-    // Remove empty rows around the artwork.
-    while (!sprite.empty() && sprite.front().empty()) {
-        sprite.erase(sprite.begin());
-    }
-
-    while (!sprite.empty() && sprite.back().empty()) {
-        sprite.pop_back();
-    }
-
-    return sprite;
-}
-
-vector<string> elizaSprite = loadSpriteRows(ELIZA_SPRITE_ART);
-
-
-
 
 
 int main() {
@@ -630,7 +601,7 @@ int main() {
     Position player;
 
     player.x = (map.width - PLAYER_WIDTH) / 2;
-    player.y = (map.height - PLAYER_HEIGHT) / 2;
+    player.y = min(map.height - 1, eliza.height - 1);
 
     // Initialize NPC
     Position npc;
@@ -768,23 +739,8 @@ updateStatus(player, status, camera);
 
             status = "Movement successful!";
 
-            // Camera moved: redraw viewport
-            if (camera.x != oldCamera.x ||
-                camera.y != oldCamera.y) {
-
-                renderMap(map, player, npc, camera);
-            }
-            else {
-                // Camera did not move:
-                // Update only changed player cells
-                updatePlayer(
-                    map,
-                    npc,
-                    oldPlayer,
-                    player,
-                    camera
-                );
-            }
+            // Redraw entire viewport to update Eliza's sprite.
+            renderMap(map, player, npc, camera);
         }
         else {
             status = "Movement blocked!";
