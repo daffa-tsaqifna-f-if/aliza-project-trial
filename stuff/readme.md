@@ -258,6 +258,7 @@ C: Us here
 C: We are all mad here
 C: after all everything in wonderland is quite unreal
 [cheshire cat sprite both vn and rpg sprite fades]
+
 ##Secret END if player go back to Bedroom
 #Act 
 

@@ -36,7 +36,7 @@ void enableANSI() {
 
 const int BOX_WIDTH = 50;
 const char BORDER_CHARACTER = '-';
-const string GAME_TITLE = "ALIZA";
+
 
 // ========================================
 // CENTER TEXT
@@ -133,13 +133,11 @@ void drawDialogueFrame(
 ) {
     string border(BOX_WIDTH, BORDER_CHARACTER);
 
-    // Move cursor to the top-left without clearing the screen.
-    cout << "\033[H";
+    // Move cursor to the top-left and clear the previous frame.
+    cout << "\033[H\033[J";
 
-    // Header
-    cout << string(BOX_WIDTH, '=') << "\n";
-    cout << centerText(GAME_TITLE) << "\n";
-    cout << string(BOX_WIDTH, '=') << "\n\n";
+    // Header spacing
+    cout << "\n";
 
     if (!scene.empty()) {
 

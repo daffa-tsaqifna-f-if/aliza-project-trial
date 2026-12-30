@@ -46,6 +46,7 @@ struct Sprite {
     // Center of the occupied bounding box.
     int centerX = 0;
     int centerY = 0;
+    int rightEdgeY = 0;
 };
 
 Sprite eliza;
@@ -241,6 +242,16 @@ bool loadSprite(Sprite &sprite, const string &filename) {
     // Center is based on the occupied ASCII boundaries.
     sprite.centerX = (sprite.minX + sprite.maxX) / 2;
     sprite.centerY = (sprite.minY + sprite.maxY) / 2;
+
+    // Find a row containing the rightmost occupied character.
+    for (int y = sprite.minY; y <= sprite.maxY; y++) {
+        if (sprite.maxX < (int)sprite.rows[y].length() &&
+            sprite.rows[y][sprite.maxX] != ' ') {
+
+            sprite.rightEdgeY = y;
+            break;
+        }
+    }
 
     return true;
 }
@@ -568,17 +579,38 @@ bool movePlayer(
 // MAIN
 // ==================================================
 
-bool isAdjacent(
+bool isAdjacentToSprite(
+    const Sprite &sprite,
     const Position &player,
     const Position &npc
 ) {
-    int dx = player.x - npc.x;
-    int dy = player.y - npc.y;
+    int spriteLeft = player.x - sprite.centerX;
+    int spriteTop = player.y - sprite.centerY;
 
-    if (dx < 0) dx = -dx;
-    if (dy < 0) dy = -dy;
+    for (int y = sprite.minY; y <= sprite.maxY; y++) {
+        for (int x = sprite.minX; x <= sprite.maxX; x++) {
 
-    return dx + dy == 1;
+            if (x >= (int)sprite.rows[y].length() ||
+                sprite.rows[y][x] == ' ') {
+                continue;
+            }
+
+            int worldX = spriteLeft + x;
+            int worldY = spriteTop + y;
+
+            int dx = npc.x - worldX;
+            int dy = npc.y - worldY;
+
+            if (dx < 0) dx = -dx;
+            if (dy < 0) dy = -dy;
+
+            if (dx + dy == 1) {
+                return true;
+            }
+        }
+    }
+
+    return false;
 }
 
 
@@ -625,7 +657,7 @@ int main() {
     Position npc;
 
     npc.x = player.x + (eliza.maxX - eliza.centerX) + 1;
-    npc.y = player.y;
+    npc.y = player.y + (eliza.rightEdgeY - eliza.centerY);
 
     // Initialize camera
     Camera camera;
@@ -685,7 +717,7 @@ int main() {
         // NPC INTERACTION
         if (input.interact) {
 
-            if (!npcTalked && isAdjacent(player, npc)) {
+            if (!npcTalked && isAdjacentToSprite(eliza, player, npc)) {
 
                 npcTalked = true;
 

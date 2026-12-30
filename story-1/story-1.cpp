@@ -47,24 +47,6 @@ void story_1() {
 }
 
 void quest_1(){
-1. 
-    Eliza: Alice in wonderland, my favorite storybook!
-    Eliza: it’ll be nice if I got to live in wonderland, not this humid tropical country…
-
-2. 
-    Eliza: my bed, it’s so comfy to lie down here
-
-3. 
-    Eliza: ughhh, I hate doing homeworks, too much thinking
-
-4. 
-    Eliza: why can’t the flowers in my room talk?
-    
-5.  before touching everything else
-    Eliza: its not time for me to explore yet
-
-6. Touch door after touching everything else
-    Eliza: into the rabbit hole we go!!
 
 while (true){
     int answer = choice({
