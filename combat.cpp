@@ -4,8 +4,112 @@
 #include <cmath>
 #include <algorithm>
 #include <limits>
+#include "dialogs/dialogue_log.h"
+#include <conio.h>
+#include <vector>
 
 using namespace std;
+
+
+// ==================== COMBAT UI ====================
+
+namespace {
+
+const int KEY_UP = 1072;
+const int KEY_DOWN = 1080;
+
+int readCombatKey() {
+    int key = _getch();
+
+    if (key == 0 || key == 224) {
+        return 1000 + _getch();
+    }
+
+    return key;
+}
+
+int selectCombatOption(
+    character &aliza,
+    character &enemy,
+    const string& prompt,
+    const vector<string>& options
+) {
+    int selected = 0;
+
+    while (true) {
+        drawCombatFrame(
+            aliza.nama,
+            aliza.stats.current.hp,
+            aliza.stats.max.hp,
+            enemy.nama,
+            enemy.stats.current.hp,
+            enemy.stats.max.hp,
+            prompt,
+            options,
+            selected,
+            true
+        );
+
+        int key = readCombatKey();
+
+        if (key == KEY_UP && selected > 0) {
+            selected--;
+        }
+        else if (key == KEY_DOWN && selected + 1 < options.size()) {
+            selected++;
+        }
+        else if (key == 13) {
+            return selected;
+        }
+        else if (key == 9) {
+            showDialogueLog();
+        }
+        else if (key == 27) {
+            return -1;
+        }
+    }
+}
+
+void showCombatMessage(
+    character &aliza,
+    character &enemy,
+    const string& message
+) {
+    addDialogueLog("COMBAT", message);
+
+    while (true) {
+        drawCombatFrame(
+            aliza.nama,
+            aliza.stats.current.hp,
+            aliza.stats.max.hp,
+            enemy.nama,
+            enemy.stats.current.hp,
+            enemy.stats.max.hp,
+            message,
+            {},
+            0,
+            false
+        );
+
+        int key = readCombatKey();
+
+        if (key == 9) {
+            showDialogueLog();
+        }
+        else if (key == 13 || key == 32) {
+            return;
+        }
+    }
+}
+
+}
+
+
+
+
+
+
+
 
 // ==================== STACK ADT ====================
 
@@ -101,40 +205,42 @@ void combat(player &p, Enemy &e) {
 
         // ==================== PLAYER TURN ====================
 
-        cout << "\n========== PLAYER TURN ==========\n";
-
-        cout << aliza.nama << " HP: "
-             << aliza.stats.current.hp << "/"
-             << aliza.stats.max.hp << "\n";
-
-        cout << enemy.nama << " HP: "
-             << enemy.stats.current.hp << "/"
-             << enemy.stats.max.hp << "\n";
-
-        cout << "\nAbilities:\n";
+        vector<string> abilityOptions;
 
         ability_node* current = aliza.abilities.first;
-        int count = 1;
 
         while (current != nullptr) {
-            cout << count << ". " << current->info.name
-                 << " - " << current->info.desc << "\n";
+            abilityOptions.push_back(
+                current->info.name + " - " + current->info.desc
+            );
 
             current = current->next;
-            count++;
         }
 
-        cout << "0. Flee\n";
-        cout << "-1. Rewind Time\n";
-        cout << "Choose: ";
+        abilityOptions.push_back("FLEE");
+        abilityOptions.push_back("REWIND TIME");
+
+        int selectedAction = selectCombatOption(
+            aliza,
+            enemy,
+            "Choose your action.",
+            abilityOptions
+        );
 
         int choice;
 
-        if (!(cin >> choice)) {
-            cin.clear();
-            cin.ignore(numeric_limits<streamsize>::max(), '\n');
-            cout << "Invalid input!\n";
+        if (selectedAction == -1) {
             continue;
+        }
+        else if (selectedAction == static_cast<int>(abilityOptions.size()) - 2) {
+            choice = 0;
+        }
+        else if (selectedAction == static_cast<int>(abilityOptions.size()) - 1) {
+            choice = -1;
+        }
+        else {
+            choice = selectedAction + 1;
+        }
         }
 
         // ==================== FLEE ====================
