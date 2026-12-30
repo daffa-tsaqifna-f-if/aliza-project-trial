@@ -2,18 +2,16 @@
 #include "func.h"
 #include "combat.h"
 using namespace std;
-int main() {
+int main(){
     system("chcp 65001 > nul");
+    system ("cls");
+    player p;
+    Enemy e;
 
-    drawCombatFrame(
-        "PLAYER", 85, 100,
-        "ENEMY", 60, 80,
-        "The enemy approaches cautiously. What will you do?",
-        {"ATTACK", "ABILITY", "ITEM", "DEFEND", "FLEE"},
-        0,
-        true
-    );
+    newplayer(p);
+    newenemy(e);
 
-    system("pause");
-    return 0;
+    welcome(p, e);
+
+
 }
