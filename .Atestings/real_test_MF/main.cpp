@@ -21,6 +21,7 @@ struct MovementInput {
     int dx = 0;
     int dy = 0;
     bool quit = false;
+    bool interact = false;
 };
 
 struct GameMap {
@@ -84,6 +85,17 @@ MovementInput getMovementInput() {
         // Quit
         if (GetAsyncKeyState('Q') & 0x8000) {
             input.quit = true;
+            return input;
+        }
+        // Interact
+        if (GetAsyncKeyState('E') & 0x8000) {
+            input.interact = true;
+
+            // Wait for key release to prevent repeated interaction.
+            while (GetAsyncKeyState('E') & 0x8000) {
+                Sleep(1);
+            }
+
             return input;
         }
 
@@ -294,6 +306,7 @@ void renderMap(
 // Restore one original map cell
 void restoreMapCell(
     const GameMap &map,
+    const Position &npc,
     int screenX,
     int screenY,
     int mapX,
@@ -301,7 +314,12 @@ void restoreMapCell(
 ) {
     setCursor(screenX, HEADER_HEIGHT + screenY);
 
-    cout << getMapChar(map, mapX, mapY);
+    if (mapX == npc.x && mapY == npc.y) {
+        cout << 'A';
+    }
+    else {
+        cout << getMapChar(map, mapX, mapY);
+    }
 }
 
 // Draw one red player cell
@@ -317,6 +335,7 @@ void drawPlayerCell(
 // Update only cells that changed between two player positions
 void updatePlayer(
     const GameMap &map,
+    const Position &npc,
     const Position &oldPlayer,
     const Position &newPlayer,
     const Camera &camera
@@ -357,6 +376,7 @@ void updatePlayer(
 
             restoreMapCell(
                 map,
+                npc,
                 screenX,
                 screenY,
                 x,
@@ -485,6 +505,12 @@ int main() {
     player.x = (map.width - PLAYER_WIDTH) / 2;
     player.y = (map.height - PLAYER_HEIGHT) / 2;
 
+    // Initialize NPC
+    Position npc;
+
+    npc.x = player.x + 5;
+    npc.y = player.y;
+
     // Initialize camera
     Camera camera;
 
@@ -514,7 +540,7 @@ int main() {
     cout << "\033[2J\033[H";
 
     // Initial rendering
-    renderMap(map, player, camera);
+    renderMap(map, player, npc, camera);
     updateStatus(player, status, camera);
 
     // ----------------------------------------------
@@ -557,6 +583,7 @@ int main() {
                 // Update only changed player cells
                 updatePlayer(
                     map,
+                    npc,
                     oldPlayer,
                     player,
                     camera
