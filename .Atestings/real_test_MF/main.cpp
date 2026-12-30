@@ -211,6 +211,34 @@ char getMapChar(const GameMap &map, int x, int y) {
     return map.layout[y][x];
 }
 
+char getSpriteChar(
+    const Sprite &sprite,
+    const Position &player,
+    int mapX,
+    int mapY
+) {
+    // Player position represents Eliza's feet.
+    int spriteLeft = player.x - sprite.width / 2;
+    int spriteTop = player.y - (sprite.height - 1);
+
+    int spriteX = mapX - spriteLeft;
+    int spriteY = mapY - spriteTop;
+
+    if (spriteX < 0 || spriteX >= sprite.width ||
+        spriteY < 0 || spriteY >= sprite.height) {
+        return '\0';
+    }
+
+    if (spriteX >= (int)sprite.rows[spriteY].length()) {
+        return '\0';
+    }
+
+    char pixel = sprite.rows[spriteY][spriteX];
+
+    // Spaces are transparent.
+    return pixel == ' ' ? '\0' : pixel;
+}
+
 // ==================================================
 // CAMERA
 // ==================================================
@@ -284,14 +312,23 @@ string buildMapRow(
 
         int mapX = camera.x + screenX;
 
-        if (mapX == player.x && mapY == player.y) {
-            output += '@';
-        }
-        else if (mapX == npc.x && mapY == npc.y) {
+        if (mapX == npc.x && mapY == npc.y) {
             output += 'A';
         }
         else {
-            output += getMapChar(map, mapX, mapY);
+            char pixel = getSpriteChar(
+                eliza,
+                player,
+                mapX,
+                mapY
+            );
+
+            if (pixel != '\0') {
+                output += pixel;
+            }
+            else {
+                output += getMapChar(map, mapX, mapY);
+            }
         }
     }
 
