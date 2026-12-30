@@ -1,0 +1,582 @@
+
+#include <iostream>
+#include <fstream>
+#include <vector>
+#include <string>
+#include <windows.h>
+#include <algorithm>
+
+using namespace std;
+
+const int PLAYER_WIDTH = 5;
+const int PLAYER_HEIGHT = 10;
+const int HEADER_HEIGHT = 2;
+
+struct Position {
+    int x = 0;
+    int y = 0;
+};
+
+struct MovementInput {
+    int dx = 0;
+    int dy = 0;
+    bool quit = false;
+};
+
+struct GameMap {
+    vector<string> layout;
+    int width = 0;
+    int height = 0;
+};
+
+struct Camera {
+    int x = 0;
+    int y = 0;
+    int width = 0;
+    int height = 0;
+};
+
+const int MOVE_INTERVAL = 70;
+
+HANDLE consoleHandle = GetStdHandle(STD_OUTPUT_HANDLE);
+
+// ==================================================
+// TERMINAL
+// ==================================================
+
+bool getTerminalSize(int &width, int &height) {
+    CONSOLE_SCREEN_BUFFER_INFO info;
+
+    if (!GetConsoleScreenBufferInfo(consoleHandle, &info)) {
+        return false;
+    }
+
+    width = info.srWindow.Right - info.srWindow.Left + 1;
+    height = info.srWindow.Bottom - info.srWindow.Top + 1;
+
+    return true;
+}
+
+void enableANSI() {
+    DWORD mode;
+
+    if (GetConsoleMode(consoleHandle, &mode)) {
+        SetConsoleMode(
+            consoleHandle,
+            mode | ENABLE_VIRTUAL_TERMINAL_PROCESSING
+        );
+    }
+}
+
+void setCursor(int x, int y) {
+    cout << "\033[" << y + 1 << ";" << x + 1 << "H";
+}
+
+// ==================================================
+// INPUT
+// ==================================================
+
+MovementInput getMovementInput() {
+    MovementInput input;
+
+    while (true) {
+
+        // Quit
+        if (GetAsyncKeyState('Q') & 0x8000) {
+            input.quit = true;
+            return input;
+        }
+
+        // Horizontal movement
+        if ((GetAsyncKeyState('A') & 0x8000) ||
+            (GetAsyncKeyState(VK_LEFT) & 0x8000)) {
+
+            input.dx = -1;
+        }
+        else if ((GetAsyncKeyState('D') & 0x8000) ||
+                 (GetAsyncKeyState(VK_RIGHT) & 0x8000)) {
+
+            input.dx = 1;
+        }
+
+        // Vertical movement
+        if ((GetAsyncKeyState('W') & 0x8000) ||
+            (GetAsyncKeyState(VK_UP) & 0x8000)) {
+
+            input.dy = -1;
+        }
+        else if ((GetAsyncKeyState('S') & 0x8000) ||
+                 (GetAsyncKeyState(VK_DOWN) & 0x8000)) {
+
+            input.dy = 1;
+        }
+
+        // Return when at least one direction is pressed
+        if (input.dx != 0 || input.dy != 0) {
+            return input;
+        }
+
+        Sleep(1);
+    }
+}
+
+// ==================================================
+// MAP LOADING
+// ==================================================
+
+bool loadMap(GameMap &map, const string &filename) {
+    ifstream file(filename);
+
+    if (!file.is_open()) {
+        return false;
+    }
+
+    string line;
+
+    while (getline(file, line)) {
+
+        if (!line.empty() && line.back() == '\r') {
+            line.pop_back();
+        }
+
+        map.width = max(
+            map.width,
+            (int)line.length()
+        );
+
+        map.layout.push_back(line);
+    }
+
+    map.height = (int)map.layout.size();
+
+    return true;
+}
+
+char getMapChar(const GameMap &map, int x, int y) {
+    if (y < 0 || y >= map.height ||
+        x < 0 || x >= (int)map.layout[y].length()) {
+
+        return ' ';
+    }
+
+    return map.layout[y][x];
+}
+
+// ==================================================
+// CAMERA
+// ==================================================
+
+void updateCamera(
+    Camera &camera,
+    const Position &player,
+    const GameMap &map
+) {
+    const int MARGIN_X = 3;
+    const int MARGIN_Y = 2;
+
+    // Horizontal camera movement
+    if (player.x < camera.x + MARGIN_X) {
+        camera.x = player.x - MARGIN_X;
+    }
+
+    if (player.x + PLAYER_WIDTH >
+        camera.x + camera.width - MARGIN_X) {
+
+        camera.x =
+            player.x + PLAYER_WIDTH
+            - camera.width + MARGIN_X;
+    }
+
+    // Vertical camera movement
+    if (player.y < camera.y + MARGIN_Y) {
+        camera.y = player.y - MARGIN_Y;
+    }
+
+    if (player.y + PLAYER_HEIGHT >
+        camera.y + camera.height - MARGIN_Y) {
+
+        camera.y =
+            player.y + PLAYER_HEIGHT
+            - camera.height + MARGIN_Y;
+    }
+
+    // Keep camera inside map boundaries
+    camera.x = max(
+        0,
+        min(camera.x, max(0, map.width - camera.width))
+    );
+
+    camera.y = max(
+        0,
+        min(camera.y, max(0, map.height - camera.height))
+    );
+}
+
+// ==================================================
+// RENDERING
+// ==================================================
+
+string buildMapRow(
+    const GameMap &map,
+    const Position &player,
+    const Camera &camera,
+    int screenY
+) {
+    string output;
+
+    int mapY = camera.y + screenY;
+
+    bool insidePlayerRow =
+        mapY >= player.y &&
+        mapY < player.y + PLAYER_HEIGHT;
+
+    for (int screenX = 0;
+         screenX < camera.width;
+         screenX++) {
+
+        int mapX = camera.x + screenX;
+
+        bool insidePlayerColumn =
+            mapX >= player.x &&
+            mapX < player.x + PLAYER_WIDTH;
+
+        if (insidePlayerRow && insidePlayerColumn) {
+            output += "\033[41m \033[0m";
+        }
+        else {
+            output += getMapChar(map, mapX, mapY);
+        }
+    }
+
+    return output;
+}
+
+// Full viewport rendering
+void renderMap(
+    const GameMap &map,
+    const Position &player,
+    const Camera &camera
+) {
+    setCursor(0, 0);
+
+    cout << "========== ALIZA MAP TEST ==========";
+
+    setCursor(0, 1);
+
+    cout << "Map: " << map.width << " x " << map.height
+         << " | Camera: " << camera.x << ", " << camera.y
+         << " | WASD / Arrows: Move | Q: Quit";
+
+    // Draw visible map
+    for (int y = 0; y < camera.height; y++) {
+
+        setCursor(0, HEADER_HEIGHT + y);
+
+        cout << buildMapRow(
+            map,
+            player,
+            camera,
+            y
+        );
+    }
+
+    cout.flush();
+}
+
+// ==================================================
+// PARTIAL RENDERING
+// ==================================================
+
+// Restore one original map cell
+void restoreMapCell(
+    const GameMap &map,
+    int screenX,
+    int screenY,
+    int mapX,
+    int mapY
+) {
+    setCursor(screenX, HEADER_HEIGHT + screenY);
+
+    cout << getMapChar(map, mapX, mapY);
+}
+
+// Draw one red player cell
+void drawPlayerCell(
+    int screenX,
+    int screenY
+) {
+    setCursor(screenX, HEADER_HEIGHT + screenY);
+
+    cout << "\033[41m \033[0m";
+}
+
+// Update only cells that changed between two player positions
+void updatePlayer(
+    const GameMap &map,
+    const Position &oldPlayer,
+    const Position &newPlayer,
+    const Camera &camera
+) {
+
+    // ----------------------------------------------
+    // RESTORE OLD PLAYER CELLS
+    // ----------------------------------------------
+
+    for (int y = oldPlayer.y;
+         y < oldPlayer.y + PLAYER_HEIGHT;
+         y++) {
+
+        for (int x = oldPlayer.x;
+             x < oldPlayer.x + PLAYER_WIDTH;
+             x++) {
+
+            // Check whether the new player still occupies this cell
+            bool stillPlayer =
+                x >= newPlayer.x &&
+                x < newPlayer.x + PLAYER_WIDTH &&
+                y >= newPlayer.y &&
+                y < newPlayer.y + PLAYER_HEIGHT;
+
+            if (stillPlayer) {
+                continue;
+            }
+
+            int screenX = x - camera.x;
+            int screenY = y - camera.y;
+
+            // Ignore cells outside the viewport
+            if (screenX < 0 || screenX >= camera.width ||
+                screenY < 0 || screenY >= camera.height) {
+
+                continue;
+            }
+
+            restoreMapCell(
+                map,
+                screenX,
+                screenY,
+                x,
+                y
+            );
+        }
+    }
+
+    // ----------------------------------------------
+    // DRAW NEW PLAYER CELLS
+    // ----------------------------------------------
+
+    for (int y = newPlayer.y;
+         y < newPlayer.y + PLAYER_HEIGHT;
+         y++) {
+
+        for (int x = newPlayer.x;
+             x < newPlayer.x + PLAYER_WIDTH;
+             x++) {
+
+            // Check whether the old player already occupied this cell
+            bool wasPlayer =
+                x >= oldPlayer.x &&
+                x < oldPlayer.x + PLAYER_WIDTH &&
+                y >= oldPlayer.y &&
+                y < oldPlayer.y + PLAYER_HEIGHT;
+
+            if (wasPlayer) {
+                continue;
+            }
+
+            int screenX = x - camera.x;
+            int screenY = y - camera.y;
+
+            // Ignore cells outside the viewport
+            if (screenX < 0 || screenX >= camera.width ||
+                screenY < 0 || screenY >= camera.height) {
+
+                continue;
+            }
+
+            drawPlayerCell(
+                screenX,
+                screenY
+            );
+        }
+    }
+
+    cout.flush();
+}
+
+// ==================================================
+// STATUS
+// ==================================================
+
+void updateStatus(
+    const Position &player,
+    const string &message,
+    const Camera &camera
+) {
+    setCursor(0, camera.height + HEADER_HEIGHT);
+
+    cout << "Player position: "
+         << player.x << ", " << player.y
+         << "                         ";
+
+    setCursor(0, camera.height + HEADER_HEIGHT + 1);
+
+    cout << "Status: " << message
+         << "                         ";
+
+    cout.flush();
+}
+
+// ==================================================
+// MOVEMENT
+// ==================================================
+
+bool movePlayer(
+    Position &player,
+    int dx,
+    int dy,
+    const GameMap &map
+) {
+    int newX = player.x + dx;
+    int newY = player.y + dy;
+
+    if (newX < 0 ||
+        newY < 0 ||
+        newX + PLAYER_WIDTH > map.width ||
+        newY + PLAYER_HEIGHT > map.height) {
+        return false;
+    }
+
+    player.x = newX;
+    player.y = newY;
+
+    return true;
+}
+
+// ==================================================
+// MAIN
+// ==================================================
+
+int main() {
+    enableANSI();
+
+    GameMap map;
+
+    // Load original map
+    if (!loadMap(map, "map.txt")) {
+        cout << "Cannot open map.txt\n";
+        return 1;
+    }
+
+    if (map.width < PLAYER_WIDTH ||
+        map.height < PLAYER_HEIGHT) {
+
+        cout << "Map is too small or empty!\n";
+        return 1;
+    }
+
+    // Initialize player
+    Position player;
+
+    player.x = (map.width - PLAYER_WIDTH) / 2;
+    player.y = (map.height - PLAYER_HEIGHT) / 2;
+
+    // Initialize camera
+    Camera camera;
+
+    int terminalWidth;
+    int terminalHeight;
+
+    if (!getTerminalSize(terminalWidth, terminalHeight)) {
+        cout << "Cannot detect terminal size.\n";
+        return 1;
+    }
+
+    camera.width = min(
+        map.width,
+        max(1, terminalWidth - 1)
+    );
+
+    camera.height = min(
+        map.height,
+        max(1, terminalHeight - 4)
+    );
+
+    updateCamera(camera, player, map);
+
+    string status = "Ready";
+
+    // Clear screen once
+    cout << "\033[2J\033[H";
+
+    // Initial rendering
+    renderMap(map, player, camera);
+    updateStatus(player, status, camera);
+
+    // ----------------------------------------------
+    // MAIN GAME LOOP
+    // ----------------------------------------------
+
+    while (true) {
+
+        MovementInput input = getMovementInput();
+
+        if (input.quit) {
+            break;
+        }
+
+        Position oldPlayer = player;
+        Camera oldCamera = camera;
+
+        bool moved = movePlayer(
+            player,
+            input.dx,
+            input.dy,
+            map
+        );
+
+        if (moved) {
+
+            // Update camera
+            updateCamera(camera, player, map);
+
+            status = "Movement successful!";
+
+            // Camera moved: redraw viewport
+            if (camera.x != oldCamera.x ||
+                camera.y != oldCamera.y) {
+
+                renderMap(map, player, camera);
+            }
+            else {
+                // Camera did not move:
+                // Update only changed player cells
+                updatePlayer(
+                    map,
+                    oldPlayer,
+                    player,
+                    camera
+                );
+            }
+        }
+        else {
+            status = "Movement blocked!";
+        }
+
+        updateStatus(player, status, camera);
+
+        // Movement repeat interval
+        if (input.dx != 0 && input.dy != 0) {
+    Sleep(MOVE_INTERVAL);
+        }
+        else {
+            Sleep(MOVE_INTERVAL / 2);
+        }
+    }
+
+    // Exit
+    cout << "\033[0m\033[2J\033[H";
+    cout << "Map test ended.\n";
+
+    return 0;
+}
