@@ -36,6 +36,16 @@ struct Sprite {
     vector<string> rows;
     int width = 0;
     int height = 0;
+
+    // Bounds of all non-space characters.
+    int minX = 0;
+    int maxX = -1;
+    int minY = 0;
+    int maxY = -1;
+
+    // Center of the occupied bounding box.
+    int centerX = 0;
+    int centerY = 0;
 };
 
 Sprite eliza;
@@ -181,6 +191,8 @@ bool loadSprite(Sprite &sprite, const string &filename) {
         return false;
     }
 
+    sprite = Sprite{};
+
     string line;
 
     while (getline(file, line)) {
@@ -198,7 +210,39 @@ bool loadSprite(Sprite &sprite, const string &filename) {
 
     sprite.height = (int)sprite.rows.size();
 
-    return !sprite.rows.empty();
+    bool found = false;
+
+    // Find every non-space character.
+    for (int y = 0; y < sprite.height; y++) {
+        for (int x = 0; x < (int)sprite.rows[y].length(); x++) {
+
+            if (sprite.rows[y][x] == ' ') {
+                continue;
+            }
+
+            if (!found) {
+                sprite.minX = sprite.maxX = x;
+                sprite.minY = sprite.maxY = y;
+                found = true;
+            }
+            else {
+                sprite.minX = min(sprite.minX, x);
+                sprite.maxX = max(sprite.maxX, x);
+                sprite.minY = min(sprite.minY, y);
+                sprite.maxY = max(sprite.maxY, y);
+            }
+        }
+    }
+
+    if (!found) {
+        return false;
+    }
+
+    // Center is based on the occupied ASCII boundaries.
+    sprite.centerX = (sprite.minX + sprite.maxX) / 2;
+    sprite.centerY = (sprite.minY + sprite.maxY) / 2;
+
+    return true;
 }
 
 char getMapChar(const GameMap &map, int x, int y) {
@@ -217,9 +261,9 @@ char getSpriteChar(
     int mapX,
     int mapY
 ) {
-    // Player position represents Eliza's feet.
-    int spriteLeft = player.x - sprite.width / 2;
-    int spriteTop = player.y - (sprite.height - 1);
+    // Player position represents the center of Eliza's occupied shape.
+    int spriteLeft = player.x - sprite.centerX;
+    int spriteTop = player.y - sprite.centerY;
 
     int spriteX = mapX - spriteLeft;
     int spriteY = mapY - spriteTop;
@@ -248,36 +292,9 @@ void updateCamera(
     const Position &player,
     const GameMap &map
 ) {
-    const int MARGIN_X = 3;
-    const int MARGIN_Y = 2;
+    camera.x = player.x - camera.width / 2;
+    camera.y = player.y - camera.height / 2;
 
-    // Horizontal camera movement
-    if (player.x < camera.x + MARGIN_X) {
-        camera.x = player.x - MARGIN_X;
-    }
-
-    if (player.x + PLAYER_WIDTH >
-        camera.x + camera.width - MARGIN_X) {
-
-        camera.x =
-            player.x + PLAYER_WIDTH
-            - camera.width + MARGIN_X;
-    }
-
-    // Vertical camera movement
-    if (player.y < camera.y + MARGIN_Y) {
-        camera.y = player.y - MARGIN_Y;
-    }
-
-    if (player.y + PLAYER_HEIGHT >
-        camera.y + camera.height - MARGIN_Y) {
-
-        camera.y =
-            player.y + PLAYER_HEIGHT
-            - camera.height + MARGIN_Y;
-    }
-
-    // Keep camera inside map boundaries
     camera.x = max(
         0,
         min(camera.x, max(0, map.width - camera.width))
@@ -600,13 +617,14 @@ int main() {
     // Initialize player
     Position player;
 
-    player.x = (map.width - PLAYER_WIDTH) / 2;
-    player.y = min(map.height - 1, eliza.height - 1);
+    // Eliza's position represents the center of her occupied shape.
+    player.x = map.width / 2;
+    player.y = map.height / 2;
 
-    // Initialize NPC
+    // Initialize NPC outside Eliza's right boundary.
     Position npc;
 
-    npc.x = player.x + 5;
+    npc.x = player.x + (eliza.maxX - eliza.centerX) + 1;
     npc.y = player.y;
 
     // Initialize camera
