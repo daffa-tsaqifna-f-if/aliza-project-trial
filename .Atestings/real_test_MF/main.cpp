@@ -1,4 +1,4 @@
-
+#include <sstream>
 #include <iostream>
 #include <fstream>
 #include <vector>
@@ -31,6 +31,14 @@ struct GameMap {
     int width = 0;
     int height = 0;
 };
+
+struct Sprite {
+    vector<string> rows;
+    int width = 0;
+    int height = 0;
+};
+
+Sprite eliza;
 
 struct Camera {
     int x = 0;
@@ -164,6 +172,33 @@ bool loadMap(GameMap &map, const string &filename) {
     map.height = (int)map.layout.size();
 
     return true;
+}
+
+bool loadSprite(Sprite &sprite, const string &filename) {
+    ifstream file(filename);
+
+    if (!file.is_open()) {
+        return false;
+    }
+
+    string line;
+
+    while (getline(file, line)) {
+        if (!line.empty() && line.back() == '\r') {
+            line.pop_back();
+        }
+
+        sprite.width = max(
+            sprite.width,
+            (int)line.length()
+        );
+
+        sprite.rows.push_back(line);
+    }
+
+    sprite.height = (int)sprite.rows.size();
+
+    return !sprite.rows.empty();
 }
 
 char getMapChar(const GameMap &map, int x, int y) {
@@ -492,6 +527,37 @@ bool isAdjacent(
     return dx + dy == 1;
 }
 
+const string ELIZA_SPRITE_ART = R"ELIZA(
+PASTE YOUR ENTIRE ASCII SPRITE HERE
+)ELIZA";
+
+vector<string> loadSpriteRows(const string &art) {
+    stringstream input(art);
+    vector<string> sprite;
+    string line;
+
+    while (getline(input, line)) {
+        sprite.push_back(line);
+    }
+
+    // Remove empty rows around the artwork.
+    while (!sprite.empty() && sprite.front().empty()) {
+        sprite.erase(sprite.begin());
+    }
+
+    while (!sprite.empty() && sprite.back().empty()) {
+        sprite.pop_back();
+    }
+
+    return sprite;
+}
+
+vector<string> elizaSprite = loadSpriteRows(ELIZA_SPRITE_ART);
+
+
+
+
+
 int main() {
     enableANSI();
 
@@ -503,12 +569,25 @@ int main() {
         return 1;
     }
 
+    
+
     if (map.width < PLAYER_WIDTH ||
         map.height < PLAYER_HEIGHT) {
 
         cout << "Map is too small or empty!\n";
         return 1;
     }
+
+
+    if (!loadSprite(eliza, "Eliza.txt")) {
+        cout << "Cannot open Eliza.txt\n";
+        return 1;
+    }
+
+    cout << "Eliza sprite loaded: "
+        << eliza.width << " x " << eliza.height << "\n";
+
+    Sleep(1500);
 
     // Initialize player
     Position player;
