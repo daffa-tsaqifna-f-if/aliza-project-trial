@@ -242,11 +242,21 @@ void drawDialogueFrame(
     cout << border << "\n";
 
     // Controls
-    if (finished) {
-        cout << " [ENTER/SPACE] Continue          [TAB] View Log\n";
+    if (dialoguePanelEnabled) {
+        if (finished) {
+            cout << " [ENTER/SPACE] Continue\n";
+        }
+        else {
+            cout << " [ENTER] Finish Typing\n";
+        }
     }
     else {
-        cout << " [ENTER] Finish Typing           [TAB] View Log\n";
+        if (finished) {
+            cout << " [ENTER/SPACE] Continue          [TAB] View Log\n";
+        }
+        else {
+            cout << " [ENTER] Finish Typing           [TAB] View Log\n";
+        }
     }
 
     cout << string(BOX_WIDTH, '=') << "\n";
