@@ -135,6 +135,13 @@ bool isDialoguePanelMode() {
 
 void clearDialogueScreen() {
     enableANSI();
+
+    if (dialoguePanelEnabled) {
+        clearDialoguePanel();
+        cout.flush();
+        return;
+    }
+
     system("cls");
 }
 
@@ -153,8 +160,14 @@ void drawDialogueFrame(
 ) {
     string border(BOX_WIDTH, BORDER_CHARACTER);
 
-    // Move cursor to the top-left without clearing the screen.
-    cout << "\033[H";
+    // Position dialogue at the panel, or at the top of the screen.
+    if (dialoguePanelEnabled) {
+        clearDialoguePanel();
+        cout << "\033[" << dialoguePanelTopRow + 1 << ";1H";
+    }
+    else {
+        cout << "\033[H";
+    }
 
     // Header
     cout << string(BOX_WIDTH, '=') << "\n";
