@@ -5,6 +5,8 @@
 #include <string>
 #include <windows.h>
 #include <algorithm>
+#include "dialogs/dialogue.h"
+#include "dialogs/dialogue_renderer.h"
 
 using namespace std;
 
@@ -481,6 +483,19 @@ bool movePlayer(
 // MAIN
 // ==================================================
 
+bool isAdjacent(
+    const Position &player,
+    const Position &npc
+) {
+    int dx = player.x - npc.x;
+    int dy = player.y - npc.y;
+
+    if (dx < 0) dx = -dx;
+    if (dy < 0) dy = -dy;
+
+    return dx + dy == 1;
+}
+
 int main() {
     enableANSI();
 
@@ -527,11 +542,25 @@ int main() {
         max(1, terminalWidth - 1)
     );
 
+    const int DIALOGUE_PANEL_HEIGHT = 18;
+    const int STATUS_HEIGHT = 2;
+    const int MAP_GAP = 1;
+
+    int dialoguePanelTop =
+        terminalHeight - DIALOGUE_PANEL_HEIGHT;
+
+    int availableMapHeight =
+        dialoguePanelTop - HEADER_HEIGHT - STATUS_HEIGHT - MAP_GAP;
+
     camera.height = min(
         map.height,
-        max(1, terminalHeight - 4)
+        max(1, availableMapHeight)
     );
 
+    setDialoguePanel(
+        dialoguePanelTop,
+        DIALOGUE_PANEL_HEIGHT
+    );
     updateCamera(camera, player, map);
 
     string status = "Ready";
