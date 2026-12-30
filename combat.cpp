@@ -241,7 +241,7 @@ void combat(player &p, Enemy &e) {
         else {
             choice = selectedAction + 1;
         }
-        }
+        
 
         // ==================== FLEE ====================
 
