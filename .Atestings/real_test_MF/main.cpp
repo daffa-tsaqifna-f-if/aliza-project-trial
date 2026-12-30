@@ -8,8 +8,8 @@
 
 using namespace std;
 
-const int PLAYER_WIDTH = 5;
-const int PLAYER_HEIGHT = 10;
+const int PLAYER_WIDTH = 1;
+const int PLAYER_HEIGHT = 1;
 const int HEADER_HEIGHT = 2;
 
 struct Position {
@@ -219,6 +219,7 @@ void updateCamera(
 string buildMapRow(
     const GameMap &map,
     const Position &player,
+    const Position &npc,
     const Camera &camera,
     int screenY
 ) {
@@ -226,9 +227,7 @@ string buildMapRow(
 
     int mapY = camera.y + screenY;
 
-    bool insidePlayerRow =
-        mapY >= player.y &&
-        mapY < player.y + PLAYER_HEIGHT;
+
 
     for (int screenX = 0;
          screenX < camera.width;
@@ -240,8 +239,11 @@ string buildMapRow(
             mapX >= player.x &&
             mapX < player.x + PLAYER_WIDTH;
 
-        if (insidePlayerRow && insidePlayerColumn) {
-            output += "\033[41m \033[0m";
+        if (mapX == player.x && mapY == player.y) {
+            output += '@';
+        }
+        else if (mapX == npc.x && mapY == npc.y) {
+            output += 'A';
         }
         else {
             output += getMapChar(map, mapX, mapY);
@@ -255,6 +257,7 @@ string buildMapRow(
 void renderMap(
     const GameMap &map,
     const Position &player,
+    const Position &npc,
     const Camera &camera
 ) {
     setCursor(0, 0);
@@ -275,6 +278,7 @@ void renderMap(
         cout << buildMapRow(
             map,
             player,
+            npc,
             camera,
             y
         );
@@ -307,7 +311,7 @@ void drawPlayerCell(
 ) {
     setCursor(screenX, HEADER_HEIGHT + screenY);
 
-    cout << "\033[41m \033[0m";
+    cout << '@';
 }
 
 // Update only cells that changed between two player positions
